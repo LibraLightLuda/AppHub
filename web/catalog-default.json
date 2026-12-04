@@ -1,0 +1,196 @@
+{
+  "owner": "LibraLightLuda",
+  "checkedAt": "2026-12-04T11:07:26.871Z",
+  "scanned": 11,
+  "failures": [],
+  "completed": [
+    "FileShare",
+    "AudioFlow",
+    "FullAuto100",
+    "ClearDiscord",
+    "LibraLightLuda.github.io",
+    "Painter",
+    "loa-gem-roster",
+    "orbit-breaker",
+    "ProductLens",
+    "quizQuiz",
+    "VoiceArchive"
+  ],
+  "limited": false,
+  "entries": [
+    {
+      "key": "libralightluda/loa-gem-roster",
+      "repo": "loa-gem-roster",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/loa-gem-roster",
+      "title": "로스트아크 보석 계산기",
+      "description": "원정대의 거래 가능 보석과 11개 슬롯을 계산.",
+      "category": "게임 도구",
+      "icon": "◇",
+      "tone": "lilac",
+      "packageId": "",
+      "mobile": false,
+      "android": null,
+      "web": "https://roster-gem-planner.pages.dev/"
+    },
+    {
+      "key": "libralightluda/voicearchive",
+      "repo": "VoiceArchive",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/VoiceArchive",
+      "title": "소리책",
+      "description": "개인 음성 기록, 온디바이스 전사, 자막 편집.",
+      "category": "기록",
+      "icon": "≋",
+      "tone": "lime",
+      "packageId": "app.voicearchive",
+      "mobile": true,
+      "android": {
+        "tag": "v0.1.4",
+        "publishedAt": "2026-11-30T23:53:43Z",
+        "assets": [
+          {
+            "id": "814975212",
+            "name": "VoiceArchive-0.1.4.apk",
+            "url": "https://github.com/LibraLightLuda/VoiceArchive/releases/download/v0.1.4/VoiceArchive-0.1.4.apk",
+            "size": 29264745,
+            "digest": "sha256:ef8e1d66cc621baf2dbc677f8917095eae86bec9cc6c004960d99059b261fa92"
+          }
+        ],
+        "url": "https://github.com/LibraLightLuda/VoiceArchive/releases/tag/v0.1.4"
+      },
+      "web": ""
+    },
+    {
+      "key": "libralightluda/painter",
+      "repo": "Painter",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/Painter",
+      "title": "손끝 · Painter",
+      "description": "브라우저에서 열어 바로 그리는 그림 도구.",
+      "category": "창작",
+      "icon": "✎",
+      "tone": "stone",
+      "packageId": "",
+      "mobile": false,
+      "android": null,
+      "web": "https://libralightluda.github.io/Painter/"
+    },
+    {
+      "key": "libralightluda/productlens",
+      "repo": "ProductLens",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/ProductLens",
+      "title": "제품렌즈",
+      "description": "바코드와 한국어 OCR로 제품 이미지를 정리.",
+      "category": "생활 도구",
+      "icon": "⊡",
+      "tone": "peach",
+      "packageId": "app.productlens",
+      "mobile": true,
+      "android": {
+        "tag": "v1.1.3",
+        "publishedAt": "2026-11-16T14:37:43Z",
+        "assets": [
+          {
+            "id": "755194490",
+            "name": "ProductLens-1.1.3-debug.apk",
+            "url": "https://github.com/LibraLightLuda/ProductLens/releases/download/v1.1.3/ProductLens-1.1.3-debug.apk",
+            "size": 69839866,
+            "digest": "sha256:c7c3c5afe0910d7b68bd63e27acc5c197bb0e58b2dc02817ee3a6b2265ecc58f"
+          }
+        ],
+        "url": "https://github.com/LibraLightLuda/ProductLens/releases/tag/v1.1.3"
+      },
+      "web": ""
+    },
+    {
+      "key": "libralightluda/audioflow",
+      "repo": "AudioFlow",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/AudioFlow",
+      "title": "AudioFlow",
+      "description": "음악과 오디오를 듣고 정리하는 플레이어.",
+      "category": "오디오",
+      "icon": "♪",
+      "tone": "lilac",
+      "packageId": "app.audioflow",
+      "mobile": true,
+      "android": {
+        "tag": "v1.12.1",
+        "publishedAt": "2026-12-04T09:49:32Z",
+        "assets": [
+          {
+            "id": "831495708",
+            "name": "AudioFlow-1.12.1.apk",
+            "url": "https://github.com/LibraLightLuda/AudioFlow/releases/download/v1.12.1/AudioFlow-1.12.1.apk",
+            "size": 15312360,
+            "digest": "sha256:8d5e6929e67ab85e3b84484d25f5cbafb957f4d8cf0f6e08fb07667a2a896556"
+          }
+        ],
+        "url": "https://github.com/LibraLightLuda/AudioFlow/releases/tag/v1.12.1"
+      },
+      "web": ""
+    },
+    {
+      "key": "libralightluda/cleardiscord",
+      "repo": "ClearDiscord",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/ClearDiscord",
+      "title": "ClearDiscord",
+      "description": "Discord에서 내가 보낸 메시지를 정리하는 웹 도구.",
+      "category": "생활 도구",
+      "icon": "◫",
+      "tone": "blue",
+      "packageId": "",
+      "mobile": false,
+      "android": null,
+      "web": "https://libralightluda.github.io/ClearDiscord/"
+    },
+    {
+      "key": "libralightluda/fileshare",
+      "repo": "FileShare",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/FileShare",
+      "title": "FileShare",
+      "description": "브라우저에서 사용하는 파일 공유 도구.",
+      "category": "생활 도구",
+      "icon": "↗",
+      "tone": "blue",
+      "packageId": "",
+      "mobile": false,
+      "android": null,
+      "web": "https://libralightluda.github.io/FileShare/"
+    },
+    {
+      "key": "libralightluda/quizquiz",
+      "repo": "quizQuiz",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/quizQuiz",
+      "title": "NumberCal",
+      "description": "브라우저에서 즐기는 숫자 퀴즈와 학습 도구.",
+      "category": "게임",
+      "icon": "?",
+      "tone": "peach",
+      "packageId": "",
+      "mobile": false,
+      "android": null,
+      "web": "https://libralightluda.github.io/quizQuiz/"
+    },
+    {
+      "key": "libralightluda/orbit-breaker",
+      "repo": "orbit-breaker",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/orbit-breaker",
+      "title": "Orbit Breaker",
+      "description": "업적, 랭킹과 고스트 리플레이가 있는 생존 게임.",
+      "category": "게임",
+      "icon": "◉",
+      "tone": "lime",
+      "packageId": "",
+      "mobile": false,
+      "android": null,
+      "web": "https://libralightluda.github.io/orbit-breaker/"
+    }
+  ]
+}

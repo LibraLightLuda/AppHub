@@ -1,0 +1,6 @@
+android/.gradle/
+android/**/build/
+android/local.properties
+.signing/
+dist/
+node_modules/

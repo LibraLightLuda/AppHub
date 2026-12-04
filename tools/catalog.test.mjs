@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl} from '../web/catalog.mjs';
+
+const repo = (name, options = {}) => ({
+  name, owner: {login: 'sample-owner'}, full_name: `sample-owner/${name}`, private: false, ...options
+});
+const apk = (name = 'sample-universal.apk') => ({
+  id: 6, name, state: 'uploaded', size: 42,
+  browser_download_url: `https://github.com/sample-owner/mobile/releases/download/v1.2/${name}`,
+  digest: `sha256:${'a'.repeat(64)}`
+});
+const release = (assets, options = {}) => ({tag_name: 'v1.2', published_at: '2026-12-01', assets, ...options});
+const reply = (data, {status = 200, link = ''} = {}) => new Response(JSON.stringify(data), {
+  status, headers: {link}
+});
+
+test('profile URL, GitHub name, numeric versions and safe homepage links', () => {
+  assert.equal(parseOwner(' https://github.com/LibraLightLuda/ '), 'LibraLightLuda');
+  assert.equal(parseOwner('github.com/sample-owner'), 'sample-owner');
+  assert.throws(() => parseOwner('https://github.com/sample-owner/repository'));
+  assert.throws(() => parseOwner('github.com@elsewhere.test/sample-owner'));
+  assert.equal(compareVersions('v1.10.2', '1.9.9'), 1);
+  assert.equal(compareVersions('1.2.0', 'v1.2'), 0);
+  assert.equal(compareVersions('app-v1', '1'), null);
+  assert.equal(publicUrl('javascript:alert(1)'), '');
+  assert.equal(publicUrl('demo.example.net/app'), 'https://demo.example.net/app');
+});
+
+test('release scanning uses a stable uploaded installable APK, including older APK releases', () => {
+  const chosen = pickRelease([
+    release([apk()], {tag_name: 'v2', prerelease: true}),
+    release([apk('mobile-unsigned.apk')], {tag_name: 'v1.3'}),
+    release([apk('mobile-arm64.apk'), apk(), apk('mobile-androidTest.apk')])
+  ], repo('mobile'));
+  assert.equal(chosen.tag, 'v1.2');
+  assert.deepEqual(chosen.assets.map(asset => asset.name), ['sample-universal.apk', 'mobile-arm64.apk']);
+  assert.equal(chosen.assets[0].digest, apk().digest);
+  const spoofed = {...apk(), browser_download_url: 'https://github.com/elsewhere/mobile/releases/download/v1/sample.apk'};
+  assert.equal(pickRelease([release([spoofed])], repo('mobile')), null);
+});
+
+test('web service detection prefers a deployment URL and preserves GitHub Pages path case', () => {
+  assert.equal(createEntry(repo('DrawKit', {has_pages: true}), null).web, 'https://sample-owner.github.io/DrawKit/');
+  assert.equal(createEntry(repo('sample-owner.github.io', {has_pages: true}), null).web, 'https://sample-owner.github.io/');
+  assert.equal(createEntry(repo('site', {has_pages: true, homepage: 'https://custom.example.net/'}), null).web, 'https://custom.example.net/');
+  assert.equal(createEntry(repo('library', {homepage: 'https://github.com/sample-owner/library'}), null), null);
+  assert.equal(createEntry(repo('source', {topics: ['android']}), null).mobile, true);
+});
+
+test('Paginates repositories and releases, excludes private repos and retains web on APK rate limit', async () => {
+  const requests = [];
+  const catalog = await loadCatalog('sample-owner', {fetcher: async address => {
+    const url = new URL(address);
+    const page = url.searchParams.get('page');
+    requests.push(`${url.pathname}#${page}`);
+    if (url.pathname === '/users/sample-owner/repos') {
+      return page === '1'
+        ? reply([repo('mobile'), repo('secret', {private: true})], {link: '<next>; rel="next"'})
+        : reply([repo('PublicSite', {has_pages: true})]);
+    }
+    if (url.pathname.includes('/mobile/')) {
+      return page === '1' ? reply([release([], {})], {link: '<next>; rel="next"'}) : reply([release([apk()])]);
+    }
+    return reply({}, {status: 403});
+  }});
+  assert.equal(catalog.scanned, 2);
+  assert.deepEqual(catalog.failures, ['PublicSite']);
+  assert.equal(catalog.limited, true);
+  assert.equal(catalog.entries.find(entry => entry.repo === 'mobile').android.assets.length, 1);
+  assert.equal(catalog.entries.find(entry => entry.repo === 'PublicSite').web, 'https://sample-owner.github.io/PublicSite/');
+  assert.ok(requests.includes('/repos/sample-owner/mobile/releases#2'));
+  assert.ok(requests.every(address => !address.includes('secret')));
+  const retry = await loadCatalog('sample-owner', {previous: catalog, fetcher: async address => {
+    if (address.includes('/users/')) return reply([repo('mobile'), repo('PublicSite', {has_pages: true})]);
+    assert.ok(address.includes('/PublicSite/'));
+    return reply([]);
+  }});
+  assert.deepEqual(retry.failures, []);
+  assert.equal(retry.entries.find(entry => entry.repo === 'mobile').android.assets.length, 1);
+});

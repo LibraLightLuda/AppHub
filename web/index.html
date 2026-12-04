@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#151519">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="GitHub 공개 Android 앱과 웹 서비스를 한곳에서 실행, 설치 및 업데이트합니다.">
+  <title>앱 허브</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">✦</span> 앱 허브</div>
+      <button class="account-button" id="accounts-button" type="button" aria-haspopup="dialog">계정 관리</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="heading">
+      <div>
+        <div class="owner"><span aria-hidden="true"></span><strong id="owner">LibraLightLuda</strong></div>
+        <h1 id="heading">앱과 웹 서비스</h1>
+        <p>공개 GitHub 저장소의 앱을 설치하고 웹 서비스를 바로 여세요.</p>
+      </div>
+      <div class="totals" aria-label="카탈로그 집계">
+        <div><strong id="android-count">–</strong><span>Android 앱</span></div>
+        <div><strong id="web-count">–</strong><span>웹 서비스</span></div>
+      </div>
+    </section>
+
+    <section class="catalog" aria-label="카탈로그">
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="플랫폼">
+          <button type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" data-filter="android" aria-pressed="false">Android</button>
+          <button type="button" data-filter="web" aria-pressed="false">웹</button>
+        </div>
+        <div class="actions">
+          <select id="category" aria-label="카테고리"><option value="">모든 카테고리</option></select>
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="앱과 서비스 검색" placeholder="이름, 카테고리로 검색"></label>
+          <button id="refresh" class="refresh" type="button"><span aria-hidden="true">↻</span> 새로고침</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">카탈로그를 불러오는 중…</p>
+      <div id="content"></div>
+    </section>
+    <footer><span id="platform-note"></span><a id="project-link" href="https://github.com/LibraLightLuda/AppHub">GitHub ↗</a></footer>
+  </main>
+
+  <dialog id="accounts-dialog" aria-labelledby="accounts-title">
+    <div class="dialog-top"><h2 id="accounts-title">GitHub 계정</h2><button type="button" class="close" data-close="accounts-dialog" aria-label="닫기">×</button></div>
+    <p class="dialog-note">사용자 이름이나 프로필 주소로 공개 저장소를 추가하세요.</p>
+    <ul id="account-list" class="account-list"></ul>
+    <form id="add-account">
+      <label for="account-input">사용자 이름 또는 프로필 주소</label>
+      <div class="input-row">
+        <input id="account-input" required maxlength="200" placeholder="예: github.com/octocat" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button class="primary" type="submit">추가</button>
+      </div>
+      <p id="account-status" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="versions-dialog" aria-labelledby="versions-title">
+    <div class="dialog-top"><h2 id="versions-title">APK 선택</h2><button type="button" class="close" data-close="versions-dialog" aria-label="닫기">×</button></div>
+    <p class="dialog-note">휴대전화에 맞는 파일을 선택하세요. Universal은 여러 기기에서 사용할 수 있습니다.</p>
+    <div id="version-list" class="version-list"></div>
+  </dialog>
+</body>
+</html>
