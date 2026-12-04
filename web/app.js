@@ -57,6 +57,38 @@ function anchor(text, url, className) {
   return link;
 }
 
+function repositoryLinks(repositories) {
+  const list = node('div', 'repo-list');
+  for (const entry of repositories) {
+    const row = node('div', 'repo-row');
+    const link = anchor(`GitHub · ${entry.repo} ↗`, entry.url, 'repo-link');
+    link.title = entry.url;
+    const copy = button('주소 복사', 'repo-copy', async () => {
+      try {
+        if (typeof native?.copyRepositoryAddress === 'function') {
+          if (!native.copyRepositoryAddress(entry.url)) throw new Error('Clipboard unavailable');
+        } else {
+          await navigator.clipboard.writeText(entry.url);
+        }
+        copy.textContent = '복사됨';
+        $('copy-status').textContent = `${entry.repo} 저장소 주소를 복사했습니다.`;
+        window.setTimeout(() => { copy.textContent = '주소 복사'; }, 1600);
+      } catch {
+        const dialog = $('copy-dialog');
+        const address = $('copy-address');
+        address.value = entry.url;
+        if (!dialog.open) dialog.showModal();
+        address.focus();
+        address.select();
+      }
+    });
+    copy.setAttribute('aria-label', `${entry.owner}/${entry.repo} 저장소 주소 복사`);
+    row.append(link, copy);
+    list.append(row);
+  }
+  return list;
+}
+
 function installed(entry) {
   if (!native || !entry.mobile) return {};
   try {
@@ -91,41 +123,36 @@ function installAction(entry, label, className) {
   return control;
 }
 
-function card({entry, platform, updatedAt}) {
+function card({entry, repositories, android, website, updatedAt, updateSource}) {
   const element = node('article', 'card');
   const head = node('div', 'card-head');
   const mark = node('span', `app-mark ${entry.tone}`, entry.icon);
   mark.setAttribute('aria-hidden', 'true');
   const name = node('div', 'card-name');
-  const current = platform === 'android' ? installed(entry) : {};
-  const versionOrder = entry.android ? compareInstalledVersion(entry.android, current) : null;
+  const current = android ? installed(android) : {};
+  const versionOrder = android?.android ? compareInstalledVersion(android.android, current) : null;
   const versionState = versionOrder === 1 ? '업데이트 있음' : versionOrder === 0 ? '최신 버전' : '';
   const metadata = [
-    state.filter === 'all' ? platformTitles[platform] : '',
+    state.filter === 'all' && android ? platformTitles.android : '',
+    state.filter === 'all' && website ? platformTitles.web : '',
     entry.category,
-    platform === 'android' && entry.android ? entry.android.tag : '',
+    android?.android?.tag,
     current.versionName ? `설치됨 ${current.versionName}` : '',
     versionState
   ].filter(Boolean);
   name.append(node('h3', '', entry.title));
   if (metadata.length) name.append(node('p', 'meta', metadata.join(' · ')));
   if (Number.isFinite(Date.parse(updatedAt))) {
-    const label = platform === 'android' && entry.android?.publishedAt ? 'APK 게시' : '저장소 푸시';
     const date = node('time', 'meta update-date', `마지막 업데이트 ${serviceDate.format(new Date(updatedAt))}`);
     date.dateTime = updatedAt;
-    date.title = `${label} · ${checkTime.format(new Date(updatedAt))}`;
+    date.title = `${updateSource} · ${checkTime.format(new Date(updatedAt))}`;
     name.append(date);
   }
-  const repo = anchor('↗', entry.url, 'repo');
-  repo.setAttribute('aria-label', `${entry.title} GitHub 저장소`);
-  repo.title = 'GitHub 저장소';
-  head.append(mark, name, repo);
+  head.append(mark, name);
   element.append(head, node('p', 'description', entry.description));
 
   const actions = node('div', 'card-actions');
-  if (platform === 'web') {
-    actions.append(anchor('웹 열기 ↗', entry.web, 'primary'));
-  } else {
+  if (android) {
     if (current.launchable) {
       actions.append(button('앱 열기', 'primary', () => {
         if (!native.launch(current.packageId)) {
@@ -134,37 +161,41 @@ function card({entry, platform, updatedAt}) {
         }
       }));
     }
-    if (entry.android) {
+    if (android.android) {
       const label = native
         ? (versionOrder === 1 ? '업데이트' : (current.versionCode ? 'APK 확인' : 'APK 설치'))
         : '최신 APK 받기';
-      actions.append(installAction(entry, label, current.launchable ? 'secondary' : 'primary'),
-        anchor('릴리스', entry.android.url, 'secondary'));
+      actions.append(installAction(android, label, current.launchable ? 'secondary' : 'primary'),
+        anchor('릴리스', android.android.url, 'secondary'));
     } else {
       actions.append(node('span', 'meta', '공개 설치 파일 없음'));
     }
     if (current.removable && typeof native?.requestUninstall === 'function') {
       const remove = button('앱 삭제', 'secondary uninstall', () => {
-        if (!native.requestUninstall(entry.key, entry.packageId)) {
+        if (!native.requestUninstall(android.key, android.packageId)) {
           transfer = {message: '앱 삭제 화면을 열 수 없습니다.'};
           render();
         }
       });
       remove.disabled = Boolean(transfer?.pending);
-      remove.setAttribute('aria-label', `${entry.title} 앱 삭제`);
+      remove.setAttribute('aria-label', `${android.title} 앱 삭제`);
       actions.append(remove);
     }
   }
-  element.append(actions);
+  if (website) {
+    actions.append(anchor('웹 열기 ↗', website.web, actions.querySelector('.primary') ? 'secondary' : 'primary'));
+  }
+  element.append(actions, repositoryLinks(repositories));
   return element;
 }
 
 function render() {
   const catalog = state.catalog;
   const entries = catalog?.entries ?? [];
+  const services = recentServices(entries);
   $('owner').textContent = catalog?.owner ?? state.owner;
-  $('android-count').textContent = catalog ? entries.filter(entry => entry.mobile).length : '–';
-  $('web-count').textContent = catalog ? entries.filter(entry => entry.web).length : '–';
+  $('android-count').textContent = catalog ? services.filter(service => service.android).length : '–';
+  $('web-count').textContent = catalog ? services.filter(service => service.website).length : '–';
   $('refresh').disabled = state.working;
 
   const summary = catalog && `공개 저장소 ${catalog.scanned}개 · 마지막 확인 ${checkTime.format(new Date(catalog.checkedAt))}`;
@@ -188,9 +219,9 @@ function render() {
   }
   select.hidden = categories.length === 0;
   const input = $('search').value.trim().toLowerCase();
-  const matching = entries.filter(entry => (!select.value || entry.category === select.value)
-    && `${entry.title} ${entry.description} ${entry.category} ${entry.repo}`.toLowerCase().includes(input));
-  const items = recentServices(matching, state.filter);
+  const items = (state.filter === 'all' ? services : recentServices(entries, state.filter))
+    .filter(({repositories}) => (!select.value || repositories.some(entry => entry.category === select.value))
+      && repositories.some(entry => `${entry.title} ${entry.description} ${entry.category} ${entry.repo}`.toLowerCase().includes(input)));
   if (!items.length) {
     const message = (state.working && !catalog) ? '카탈로그를 불러오는 중…'
       : (!catalog ? '새로고침을 눌러 다시 불러오세요.' : '표시할 앱 또는 웹 서비스가 없습니다.');

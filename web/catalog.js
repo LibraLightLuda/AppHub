@@ -145,17 +145,34 @@ export function createEntry(repo, android) {
   };
 }
 
-export function recentServices(entries, filter) {
-  const services = [];
+export function recentServices(entries, filter = 'all') {
+  const byWebsite = new Map();
   for (const entry of entries) {
-    if (entry.mobile && filter !== 'web') {
-      services.push({entry, platform: 'android', updatedAt: entry.android?.publishedAt || entry.webUpdatedAt || ''});
-    }
-    if (entry.web && filter !== 'android') {
-      services.push({entry, platform: 'web', updatedAt: entry.webUpdatedAt ?? ''});
-    }
+    if (!entry.web) continue;
+    const key = `${entry.owner.toLowerCase()}:${entry.web}`;
+    if (!byWebsite.has(key)) byWebsite.set(key, []);
+    byWebsite.get(key).push(entry);
   }
   const timestamp = value => Date.parse(value) || 0;
+  const services = [];
+  for (const entry of entries) {
+    const shared = entry.web && byWebsite.get(`${entry.owner.toLowerCase()}:${entry.web}`);
+    const repositories = shared && shared.filter(repo => repo.mobile).length === 1 ? shared : [entry];
+    if (repositories[0] !== entry) continue;
+    const app = repositories.find(repo => repo.mobile);
+    const site = repositories.find(repo => repo.web && !repo.mobile) ?? repositories.find(repo => repo.web);
+    const android = filter === 'web' ? null : app;
+    const website = filter === 'android' ? null : site;
+    if (!android && !website) continue;
+    const appDate = android?.android?.publishedAt || android?.webUpdatedAt || '';
+    const webDate = website?.webUpdatedAt ?? '';
+    const appIsNewer = timestamp(appDate) >= timestamp(webDate);
+    services.push({
+      entry: app ?? site, repositories, android, website,
+      updatedAt: appIsNewer ? appDate : webDate,
+      updateSource: appIsNewer && android?.android?.publishedAt ? 'APK 게시' : '저장소 푸시'
+    });
+  }
   return services.sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt)
     || a.entry.title.localeCompare(b.entry.title, 'ko'));
 }

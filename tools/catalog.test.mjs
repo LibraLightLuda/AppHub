@@ -70,17 +70,38 @@ test('web service detection prefers a deployment URL and preserves GitHub Pages 
   assert.equal(createEntry(repo('source', {topics: ['android']}), null).mobile, true);
 });
 
-test('catalog sorts across platforms using APK publication and web push dates, with missing dates last', () => {
+test('catalog groups both platforms in one card and sorts by the latest visible update', () => {
   const android = pickRelease([release([apk()])], repo('mobile'));
   const entries = [
     createEntry(repo('undated', {has_pages: true}), null),
     createEntry(repo('mobile', {has_pages: true, pushed_at: '2026-12-02T12:00:00Z'}), android),
     createEntry(repo('older', {has_pages: true, pushed_at: '2026-11-30T12:00:00Z'}), null)
   ];
-  const order = filter => recentServices(entries, filter).map(({entry, platform}) => `${entry.repo}/${platform}`);
-  assert.deepEqual(order('all'), ['mobile/web', 'mobile/android', 'older/web', 'undated/web']);
-  assert.deepEqual(order('android'), ['mobile/android']);
-  assert.deepEqual(order('web'), ['mobile/web', 'older/web', 'undated/web']);
+  const [both, older, undated] = recentServices(entries);
+  assert.equal(both.android.repo, 'mobile');
+  assert.equal(both.website.repo, 'mobile');
+  assert.deepEqual(both.repositories.map(entry => entry.repo), ['mobile']);
+  assert.equal(both.updatedAt, '2026-12-02T12:00:00Z');
+  assert.equal(both.updateSource, '저장소 푸시');
+  assert.deepEqual([older.entry.repo, undated.entry.repo], ['older', 'undated']);
+  const [appOnly] = recentServices(entries, 'android');
+  assert.equal(appOnly.website, null);
+  assert.equal(appOnly.updatedAt, android.publishedAt);
+  assert.equal(appOnly.updateSource, 'APK 게시');
+  assert.equal(recentServices(entries, 'web').every(service => !service.android), true);
+});
+
+test('cross-repository pairing is limited to one Android app and an identical public URL under the same owner', () => {
+  const homepage = 'https://demo.example.org/';
+  const website = createEntry(repo('website', {homepage, pushed_at: '2026-12-02T12:00:00Z'}), null);
+  const app = createEntry(repo('mobile', {homepage}), pickRelease([release([apk()])], repo('mobile')));
+  const unrelated = createEntry(repo('other', {homepage, owner: {login: 'other-owner'}, full_name: 'other-owner/other'}), null);
+  const [paired, separate] = recentServices([website, app, unrelated]);
+  assert.deepEqual(paired.repositories.map(entry => entry.repo), ['website', 'mobile']);
+  assert.equal(paired.website.repo, 'website');
+  assert.equal(paired.android.repo, 'mobile');
+  assert.equal(separate.entry.repo, 'other');
+  assert.equal(recentServices([website, app, {...app, key: 'sample-owner/second-app'}]).length, 3);
 });
 
 test('Paginates repositories and releases, excludes private repos and retains web on APK rate limit', async () => {

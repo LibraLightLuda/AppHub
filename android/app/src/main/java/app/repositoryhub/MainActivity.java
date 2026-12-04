@@ -3,6 +3,8 @@ package app.repositoryhub;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -142,6 +144,18 @@ public final class MainActivity extends Activity {
     }
 
     private final class CatalogBridge {
+        @JavascriptInterface public boolean copyRepositoryAddress(String address) {
+            if (!address.matches("https://github\\.com/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_.-]{1,100}")) return false;
+            ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+            if (clipboard == null) return false;
+            try {
+                clipboard.setPrimaryClip(ClipData.newPlainText("GitHub 저장소", address));
+                return true;
+            } catch (SecurityException exception) {
+                return false;
+            }
+        }
+
         @JavascriptInterface public String installed(String key, String expectedPackage, String assetIds) {
             if (!validKey(key)) return "{}";
             String packageId = trackedPackage(key, expectedPackage);
