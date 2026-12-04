@@ -1,6 +1,7 @@
 export const DEFAULT_OWNER = 'LibraLightLuda';
 const CHECK_INTERVAL = 30 * 60 * 1000;
 const API = 'https://api.github.com';
+const PUBLISHED_CATALOG = 'https://libralightluda.github.io/AppHub/catalog-default.json';
 const OWNER = /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i;
 const REPOSITORY = /^[a-z\d_.-]+$/i;
 
@@ -97,13 +98,31 @@ export function checkDue(value, now = Date.now()) {
   return !value || now - value >= CHECK_INTERVAL;
 }
 
-export async function loadHubRelease() {
+let publishedRequest;
+export function loadPublishedCatalog(fetcher = fetch) {
+  publishedRequest ??= fetcher(PUBLISHED_CATALOG, {cache: 'no-cache', signal: AbortSignal.timeout(10000)})
+    .then(async response => {
+      if (!response.ok) return null;
+      const catalog = await response.json();
+      return catalog.owner === DEFAULT_OWNER && Array.isArray(catalog.entries)
+        && Array.isArray(catalog.failures) && Number.isFinite(Date.parse(catalog.checkedAt)) ? catalog : null;
+    }).catch(() => null).finally(() => { publishedRequest = null; });
+  return publishedRequest;
+}
+
+export async function loadHubRelease(fetcher = fetch) {
   const full_name = `${DEFAULT_OWNER}/AppHub`;
-  const response = await fetch(`${API}/repos/${full_name}/releases/latest`, {
-    cache: 'no-cache', signal: AbortSignal.timeout(25000)
-  });
-  if (!response.ok) return null;
-  return pickRelease([await response.json()], {full_name});
+  try {
+    const response = await fetcher(`${API}/repos/${full_name}/releases/latest`, {
+      cache: 'no-cache', signal: AbortSignal.timeout(25000)
+    });
+    const release = response.ok && pickRelease([await response.json()], {full_name});
+    if (release) return release;
+  } catch {
+    // The default catalog is also published as a static Pages asset.
+  }
+  const catalog = await loadPublishedCatalog(fetcher);
+  return catalog?.entries.find(entry => entry.key === full_name.toLowerCase())?.android ?? null;
 }
 
 export function createEntry(repo, android) {

@@ -1,4 +1,4 @@
-import {checkDue, compareInstalledVersion, compareVersions, DEFAULT_OWNER, loadCatalog, loadHubRelease, parseOwner, recentServices} from './catalog.js';
+import {checkDue, compareInstalledVersion, compareVersions, DEFAULT_OWNER, loadCatalog, loadHubRelease, loadPublishedCatalog, parseOwner, recentServices} from './catalog.js';
 
 const $ = id => document.getElementById(id);
 const native = window.AppHubAndroid;
@@ -217,6 +217,12 @@ const forOwner = owner => bundled.then(data => {
   return saved && saved.checkedAt > data.checkedAt ? saved : data;
 });
 
+async function newerPublishedCatalog(owner, cached) {
+  if (!isDefault(owner)) return null;
+  const published = await loadPublishedCatalog();
+  return published && (!cached || cached.failures.length || published.checkedAt > cached.checkedAt) ? published : null;
+}
+
 async function update(owner, force = false) {
   const sameCatalog = sameOwner(state.owner, owner);
   const sequence = ++state.sequence;
@@ -239,18 +245,29 @@ async function update(owner, force = false) {
   try {
     if (force || !recent) {
       lastAttempts.set(cacheKey(owner), Date.now());
-      const catalog = await loadCatalog(owner, {previous: cached, progress: (done, total) => {
+      const live = await loadCatalog(owner, {previous: cached, progress: (done, total) => {
         if (state.sequence === sequence) {
           $('status').textContent = `공개 저장소 확인 중 · ${done}/${total}`;
         }
       }});
+      const published = live.limited ? await newerPublishedCatalog(owner, cached) : null;
+      const catalog = published ?? live;
       save(cacheKey(owner), catalog);
-      if (state.sequence === sequence) state.catalog = catalog;
+      if (state.sequence === sequence) {
+        state.catalog = catalog;
+        state.notice = published ? 'GitHub 요청 한도 · 공개 배포 목록을 표시합니다.' : '';
+      }
+    } else if (state.sequence === sequence) {
+      state.notice = '';
     }
-    if (state.sequence === sequence) state.notice = '';
   } catch (error) {
+    const published = await newerPublishedCatalog(owner, cached);
+    if (published) save(cacheKey(owner), published);
     if (state.sequence === sequence) {
-      state.notice = `${error.status ? error.message : 'GitHub에 연결할 수 없습니다.'}${cached ? ' 저장된 목록을 표시합니다.' : ''}`;
+      if (published) state.catalog = published;
+      const reason = error.status ? error.message : 'GitHub API에 연결할 수 없습니다.';
+      const fallback = published ? ' 공개 배포 목록을 표시합니다.' : cached ? ' 저장된 목록을 표시합니다.' : '';
+      state.notice = reason + fallback;
     }
   } finally {
     if (state.sequence === sequence) {

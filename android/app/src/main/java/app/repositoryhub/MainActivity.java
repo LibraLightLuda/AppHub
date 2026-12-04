@@ -80,8 +80,10 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                boolean publishedCatalog = "libralightluda.github.io".equals(uri.getHost())
+                        && "/AppHub/catalog-default.json".equals(uri.getPath());
                 if (!request.isForMainFrame() && "https".equals(uri.getScheme())
-                        && "api.github.com".equals(uri.getHost())) return null;
+                        && ("api.github.com".equals(uri.getHost()) || publishedCatalog)) return null;
                 if ("https".equals(uri.getScheme()) && LOCAL.equals(uri.getHost())
                         && (!request.isForMainFrame() || START.equals(uri.toString()))) {
                     WebResourceResponse response = assets.shouldInterceptRequest(uri);

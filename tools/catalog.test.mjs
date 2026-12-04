@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {checkDue, compareInstalledVersion, compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
+import {checkDue, compareInstalledVersion, compareVersions, createEntry, DEFAULT_OWNER, loadCatalog, loadHubRelease, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
 
 const repo = (name, options = {}) => ({
   name, owner: {login: 'sample-owner'}, full_name: `sample-owner/${name}`, private: false, ...options
@@ -50,6 +50,16 @@ test('automatic checks are due after 30 minutes and installed APK codes take pre
   assert.equal(compareInstalledVersion(latest, {versionCode: 10, latestVersionCode: 10, versionName: '1.9.0'}), 0);
   assert.equal(compareInstalledVersion(latest, {versionCode: 10, latestVersionCode: 9, versionName: '1.9.0'}), -1);
   assert.equal(compareInstalledVersion({tag: 'stable'}, {versionCode: 10, versionName: '2026.12'}), null);
+});
+
+test('hub update detection reads the public Pages catalog when GitHub API is rate limited', async () => {
+  const release = await loadHubRelease(async address => {
+    if (new URL(address).host === 'api.github.com') return reply({}, {status: 403});
+    assert.equal(address, 'https://libralightluda.github.io/AppHub/catalog-default.json');
+    return reply({owner: DEFAULT_OWNER, checkedAt: '2026-12-04T12:00:00Z', failures: [],
+      entries: [{key: 'libralightluda/apphub', android: {tag: 'v1.0.3'}}]});
+  });
+  assert.equal(release.tag, 'v1.0.3');
 });
 
 test('web service detection prefers a deployment URL and preserves GitHub Pages path case', () => {
