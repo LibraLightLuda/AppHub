@@ -205,7 +205,10 @@ async function update(owner, force = false) {
   const cached = await forOwner(owner);
   if (state.sequence !== sequence) return;
   state.catalog = cached;
-  const recent = cached && !cached.failures.length && Date.now() - Date.parse(cached.checkedAt) < 6 * 60 * 60 * 1000;
+  if (cached) render();
+  const bundledBeforeRelease = isDefault(owner) && cached?.entries.some(entry => entry.packageId === 'app.repositoryhub' && !entry.android);
+  const recent = cached && !bundledBeforeRelease && !cached.failures.length
+    && Date.now() - Date.parse(cached.checkedAt) < 6 * 60 * 60 * 1000;
   try {
     if (force || !recent) {
       const catalog = await loadCatalog(owner, {previous: cached, progress: (done, total) => {
