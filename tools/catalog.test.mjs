@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl} from '../web/catalog.mjs';
+import {compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl} from '../web/catalog.js';
 
 const repo = (name, options = {}) => ({
   name, owner: {login: 'sample-owner'}, full_name: `sample-owner/${name}`, private: false, ...options

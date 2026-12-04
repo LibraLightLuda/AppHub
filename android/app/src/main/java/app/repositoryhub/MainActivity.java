@@ -85,7 +85,7 @@ public final class MainActivity extends Activity {
                         && (!request.isForMainFrame() || START.equals(uri.toString()))) {
                     WebResourceResponse response = assets.shouldInterceptRequest(uri);
                     if (response != null) {
-                        if (uri.getPath().endsWith(".mjs")) response.setMimeType("text/javascript");
+                        if (uri.getPath().endsWith(".js")) response.setMimeType("text/javascript");
                         return response;
                     }
                 }

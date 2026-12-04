@@ -1,17 +1,18 @@
 {
   "owner": "LibraLightLuda",
-  "checkedAt": "2026-12-04T11:07:26.871Z",
-  "scanned": 11,
+  "checkedAt": "2026-12-04T11:09:51.014Z",
+  "scanned": 12,
   "failures": [],
   "completed": [
     "FileShare",
-    "AudioFlow",
-    "FullAuto100",
+    "AppHub",
     "ClearDiscord",
+    "AudioFlow",
     "LibraLightLuda.github.io",
-    "Painter",
+    "FullAuto100",
     "loa-gem-roster",
     "orbit-breaker",
+    "Painter",
     "ProductLens",
     "quizQuiz",
     "VoiceArchive"
@@ -75,6 +76,21 @@
       "mobile": false,
       "android": null,
       "web": "https://libralightluda.github.io/Painter/"
+    },
+    {
+      "key": "libralightluda/apphub",
+      "repo": "AppHub",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/AppHub",
+      "title": "앱 허브",
+      "description": "GitHub 공개 앱과 웹 서비스를 한곳에서 실행.",
+      "category": "생활 도구",
+      "icon": "✦",
+      "tone": "lilac",
+      "packageId": "app.repositoryhub",
+      "mobile": true,
+      "android": null,
+      "web": "https://libralightluda.github.io/AppHub/"
     },
     {
       "key": "libralightluda/productlens",

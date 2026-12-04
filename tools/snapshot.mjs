@@ -1,5 +1,5 @@
 import {writeFile} from 'node:fs/promises';
-import {DEFAULT_OWNER, loadCatalog} from '../web/catalog.mjs';
+import {DEFAULT_OWNER, loadCatalog} from '../web/catalog.js';
 
 const catalog = await loadCatalog(DEFAULT_OWNER, {token: process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN});
 if (catalog.failures.length || catalog.scanned === 0 || !catalog.entries.length) {

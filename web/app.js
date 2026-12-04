@@ -1,4 +1,4 @@
-import {compareVersions, DEFAULT_OWNER, loadCatalog, parseOwner} from './catalog.mjs';
+import {compareVersions, DEFAULT_OWNER, loadCatalog, parseOwner} from './catalog.js';
 
 const $ = id => document.getElementById(id);
 const native = window.AppHubAndroid;
