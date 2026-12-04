@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl} from '../web/catalog.js';
+import {compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
 
 const repo = (name, options = {}) => ({
   name, owner: {login: 'sample-owner'}, full_name: `sample-owner/${name}`, private: false, ...options
@@ -46,6 +46,19 @@ test('web service detection prefers a deployment URL and preserves GitHub Pages 
   assert.equal(createEntry(repo('site', {has_pages: true, homepage: 'https://custom.example.net/'}), null).web, 'https://custom.example.net/');
   assert.equal(createEntry(repo('library', {homepage: 'https://github.com/sample-owner/library'}), null), null);
   assert.equal(createEntry(repo('source', {topics: ['android']}), null).mobile, true);
+});
+
+test('catalog sorts across platforms using APK publication and web push dates, with missing dates last', () => {
+  const android = pickRelease([release([apk()])], repo('mobile'));
+  const entries = [
+    createEntry(repo('undated', {has_pages: true}), null),
+    createEntry(repo('mobile', {has_pages: true, pushed_at: '2026-12-02T12:00:00Z'}), android),
+    createEntry(repo('older', {has_pages: true, pushed_at: '2026-11-30T12:00:00Z'}), null)
+  ];
+  const order = filter => recentServices(entries, filter).map(({entry, platform}) => `${entry.repo}/${platform}`);
+  assert.deepEqual(order('all'), ['mobile/web', 'mobile/android', 'older/web', 'undated/web']);
+  assert.deepEqual(order('android'), ['mobile/android']);
+  assert.deepEqual(order('web'), ['mobile/web', 'older/web', 'undated/web']);
 });
 
 test('Paginates repositories and releases, excludes private repos and retains web on APK rate limit', async () => {

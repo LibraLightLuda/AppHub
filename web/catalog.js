@@ -101,8 +101,24 @@ export function createEntry(repo, android) {
     category: preset?.category ?? (topics.some(topic => /^(game|games|gaming)$/.test(topic)) ? '게임' : ''),
     icon: preset?.icon ?? Array.from(repo.name).slice(0, 1).join('').toUpperCase(),
     tone: preset?.tone ?? (mobile ? 'lilac' : 'stone'),
-    packageId: preset?.packageId ?? '', mobile, android, web
+    packageId: preset?.packageId ?? '', mobile, android, web,
+    webUpdatedAt: web ? repo.pushed_at ?? '' : ''
   };
+}
+
+export function recentServices(entries, filter) {
+  const services = [];
+  for (const entry of entries) {
+    if (entry.mobile && filter !== 'web') {
+      services.push({entry, platform: 'android', updatedAt: entry.android?.publishedAt ?? ''});
+    }
+    if (entry.web && filter !== 'android') {
+      services.push({entry, platform: 'web', updatedAt: entry.webUpdatedAt ?? ''});
+    }
+  }
+  const timestamp = value => Date.parse(value) || 0;
+  return services.sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt)
+    || a.entry.title.localeCompare(b.entry.title, 'ko'));
 }
 
 export class CatalogError extends Error {

@@ -1,8 +1,10 @@
-import {compareVersions, DEFAULT_OWNER, loadCatalog, parseOwner} from './catalog.js';
+import {compareVersions, DEFAULT_OWNER, loadCatalog, parseOwner, recentServices} from './catalog.js';
 
 const $ = id => document.getElementById(id);
 const native = window.AppHubAndroid;
 const filters = [...document.querySelectorAll('[data-filter]')];
+const serviceDate = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium'});
+const platformTitles = {android: 'Android 앱', web: '웹 서비스'};
 const state = {owner: DEFAULT_OWNER, filter: 'all', catalog: null, notice: '', sequence: 0, working: false};
 let transfer = null;
 
@@ -90,7 +92,7 @@ function installAction(entry, label, className) {
   return control;
 }
 
-function card(entry, platform) {
+function card({entry, platform, updatedAt}) {
   const element = node('article', 'card');
   const head = node('div', 'card-head');
   const mark = node('span', `app-mark ${entry.tone}`, entry.icon);
@@ -98,12 +100,19 @@ function card(entry, platform) {
   const name = node('div', 'card-name');
   const current = platform === 'android' ? installed(entry) : {};
   const metadata = [
+    state.filter === 'all' ? platformTitles[platform] : '',
     entry.category,
     platform === 'android' && entry.android ? entry.android.tag : '',
     current.versionName ? `설치됨 ${current.versionName}` : ''
   ].filter(Boolean);
   name.append(node('h3', '', entry.title));
   if (metadata.length) name.append(node('p', 'meta', metadata.join(' · ')));
+  if (Number.isFinite(Date.parse(updatedAt))) {
+    const label = platform === 'android' ? 'APK 게시' : '저장소 푸시';
+    const date = node('time', 'meta update-date', `${label} ${serviceDate.format(new Date(updatedAt))}`);
+    date.dateTime = updatedAt;
+    name.append(date);
+  }
   const repo = anchor('↗', entry.url, 'repo');
   repo.setAttribute('aria-label', `${entry.title} GitHub 저장소`);
   repo.title = 'GitHub 저장소';
@@ -161,26 +170,20 @@ function render() {
   const input = $('search').value.trim().toLowerCase();
   const matching = entries.filter(entry => (!select.value || entry.category === select.value)
     && `${entry.title} ${entry.description} ${entry.category} ${entry.repo}`.toLowerCase().includes(input));
-  const groups = [];
-  for (const [platform, title, items] of [
-    ['android', 'Android 앱', matching.filter(entry => entry.mobile)],
-    ['web', '웹 서비스', matching.filter(entry => entry.web)]
-  ]) {
-    if (!items.length || !['all', platform].includes(state.filter)) continue;
-    const group = node('section', 'group');
-    const header = node('div', 'group-heading');
-    header.append(node('h2', '', title), node('span', '', `${items.length}개`));
-    const grid = node('div', 'grid');
-    grid.append(...items.map(entry => card(entry, platform)));
-    group.append(header, grid);
-    groups.push(group);
-  }
-  if (groups.length === 0) {
+  const items = recentServices(matching, state.filter);
+  if (!items.length) {
     const message = (state.working && !catalog) ? '카탈로그를 불러오는 중…'
       : (!catalog ? '새로고침을 눌러 다시 불러오세요.' : '표시할 앱 또는 웹 서비스가 없습니다.');
-    groups.push(node('p', 'empty', message));
+    $('content').replaceChildren(node('p', 'empty', message));
+    return;
   }
-  $('content').replaceChildren(...groups);
+  const group = node('section', 'group');
+  const header = node('div', 'group-heading');
+  header.append(node('h2', '', platformTitles[state.filter] ?? '최근 업데이트'), node('span', '', `${items.length}개`));
+  const grid = node('div', 'grid');
+  grid.append(...items.map(card));
+  group.append(header, grid);
+  $('content').replaceChildren(group);
 }
 
 let accounts = [DEFAULT_OWNER, ...read('accounts', []).filter(owner => typeof owner === 'string' && owner.toLowerCase() !== DEFAULT_OWNER.toLowerCase())];
@@ -206,8 +209,10 @@ async function update(owner, force = false) {
   if (state.sequence !== sequence) return;
   state.catalog = cached;
   if (cached) render();
-  const bundledBeforeRelease = isDefault(owner) && cached?.entries.some(entry => entry.packageId === 'app.repositoryhub' && !entry.android);
-  const recent = cached && !bundledBeforeRelease && !cached.failures.length
+  const hub = isDefault(owner) && cached?.entries.find(entry => entry.packageId === 'app.repositoryhub');
+  const bundledBeforeRelease = hub && (!hub.android || compareVersions(hub.android.tag, installed(hub).versionName) === -1);
+  const needsDates = cached?.entries.some(entry => entry.web && !('webUpdatedAt' in entry));
+  const recent = cached && !bundledBeforeRelease && !needsDates && !cached.failures.length
     && Date.now() - Date.parse(cached.checkedAt) < 6 * 60 * 60 * 1000;
   try {
     if (force || !recent) {

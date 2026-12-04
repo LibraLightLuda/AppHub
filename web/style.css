@@ -64,6 +64,7 @@ h1 { font-size: clamp(35px, 5.4vw, 63px); letter-spacing: -.065em; line-height: 
 .card-name { min-width: 0; flex: 1; }
 .card h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.017em; overflow-wrap: anywhere; }
 .meta { margin: 0; color: #b5b0c0; font-size: 12px; overflow-wrap: anywhere; }
+.update-date { display: block; margin-top: 4px; }
 .repo { color: #ccc7d7; border-radius: 7px; padding: 4px 7px; font-size: 16px; align-self: start; }
 .repo:hover { background: #36343f; }
 .description { margin: 0; color: #cac7d3; font-size: 13px; line-height: 1.6; flex-grow: 1; white-space: pre-line; overflow-wrap: anywhere; }
