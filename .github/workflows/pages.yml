@@ -2,8 +2,6 @@ name: Publish App Hub
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
   schedule:
     - cron: '23 0,6,12,18 * * *'
   workflow_dispatch:
@@ -24,8 +22,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
