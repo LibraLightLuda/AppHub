@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
+import {checkDue, compareInstalledVersion, compareVersions, createEntry, loadCatalog, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
 
 const repo = (name, options = {}) => ({
   name, owner: {login: 'sample-owner'}, full_name: `sample-owner/${name}`, private: false, ...options
@@ -38,6 +38,18 @@ test('release scanning uses a stable uploaded installable APK, including older A
   assert.equal(chosen.assets[0].digest, apk().digest);
   const spoofed = {...apk(), browser_download_url: 'https://github.com/elsewhere/mobile/releases/download/v1/sample.apk'};
   assert.equal(pickRelease([release([spoofed])], repo('mobile')), null);
+});
+
+test('automatic checks are due after 30 minutes and installed APK codes take precedence', () => {
+  const start = Date.parse('2026-12-05T12:00:00Z');
+  assert.equal(checkDue(NaN, start), true);
+  assert.equal(checkDue(start, start + 29 * 60 * 1000), false);
+  assert.equal(checkDue(start, start + 30 * 60 * 1000), true);
+  const latest = {tag: 'v1.10.0'};
+  assert.equal(compareInstalledVersion(latest, {versionCode: 10, versionName: '1.9.0'}), 1);
+  assert.equal(compareInstalledVersion(latest, {versionCode: 10, latestVersionCode: 10, versionName: '1.9.0'}), 0);
+  assert.equal(compareInstalledVersion(latest, {versionCode: 10, latestVersionCode: 9, versionName: '1.9.0'}), -1);
+  assert.equal(compareInstalledVersion({tag: 'stable'}, {versionCode: 10, versionName: '2026.12'}), null);
 });
 
 test('web service detection prefers a deployment URL and preserves GitHub Pages path case', () => {

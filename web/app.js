@@ -1,11 +1,16 @@
-import {compareVersions, DEFAULT_OWNER, loadCatalog, parseOwner, recentServices} from './catalog.js';
+import {checkDue, compareInstalledVersion, compareVersions, DEFAULT_OWNER, loadCatalog, loadHubRelease, parseOwner, recentServices} from './catalog.js';
 
 const $ = id => document.getElementById(id);
 const native = window.AppHubAndroid;
 const filters = [...document.querySelectorAll('[data-filter]')];
-const serviceDate = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium'});
+const serviceDate = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'short'});
+const checkTime = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'short', timeStyle: 'short'});
 const platformTitles = {android: 'Android 앱', web: '웹 서비스'};
 const state = {owner: DEFAULT_OWNER, filter: 'all', catalog: null, notice: '', sequence: 0, working: false};
+const lastAttempts = new Map();
+let lastHubAttempt = 0;
+let checkingHub = false;
+let hubUpdate = null;
 let transfer = null;
 
 function read(key, fallback) {
@@ -61,12 +66,6 @@ function installed(entry) {
   }
 }
 
-function needsUpdate(release, current) {
-  if (!current.versionCode) return false;
-  if (current.latestVersionCode) return current.latestVersionCode > current.versionCode;
-  return compareVersions(release.tag, current.versionName) === 1;
-}
-
 function singleInstall(entry, asset, label, className) {
   if (!native) return anchor(label, asset.url, className);
   const control = button(label, className, () => {
@@ -99,18 +98,22 @@ function card({entry, platform, updatedAt}) {
   mark.setAttribute('aria-hidden', 'true');
   const name = node('div', 'card-name');
   const current = platform === 'android' ? installed(entry) : {};
+  const versionOrder = entry.android ? compareInstalledVersion(entry.android, current) : null;
+  const versionState = versionOrder === 1 ? '업데이트 있음' : versionOrder === 0 ? '최신 버전' : '';
   const metadata = [
     state.filter === 'all' ? platformTitles[platform] : '',
     entry.category,
     platform === 'android' && entry.android ? entry.android.tag : '',
-    current.versionName ? `설치됨 ${current.versionName}` : ''
+    current.versionName ? `설치됨 ${current.versionName}` : '',
+    versionState
   ].filter(Boolean);
   name.append(node('h3', '', entry.title));
   if (metadata.length) name.append(node('p', 'meta', metadata.join(' · ')));
   if (Number.isFinite(Date.parse(updatedAt))) {
-    const label = platform === 'android' ? 'APK 게시' : '저장소 푸시';
-    const date = node('time', 'meta update-date', `${label} ${serviceDate.format(new Date(updatedAt))}`);
+    const label = platform === 'android' && entry.android?.publishedAt ? 'APK 게시' : '저장소 푸시';
+    const date = node('time', 'meta update-date', `마지막 업데이트 ${serviceDate.format(new Date(updatedAt))}`);
     date.dateTime = updatedAt;
+    date.title = `${label} · ${checkTime.format(new Date(updatedAt))}`;
     name.append(date);
   }
   const repo = anchor('↗', entry.url, 'repo');
@@ -133,12 +136,23 @@ function card({entry, platform, updatedAt}) {
     }
     if (entry.android) {
       const label = native
-        ? (needsUpdate(entry.android, current) ? '업데이트' : (current.versionCode ? '최신 APK 확인' : 'APK 설치'))
+        ? (versionOrder === 1 ? '업데이트' : (current.versionCode ? 'APK 확인' : 'APK 설치'))
         : '최신 APK 받기';
       actions.append(installAction(entry, label, current.launchable ? 'secondary' : 'primary'),
         anchor('릴리스', entry.android.url, 'secondary'));
     } else {
       actions.append(node('span', 'meta', '공개 설치 파일 없음'));
+    }
+    if (current.removable && typeof native?.requestUninstall === 'function') {
+      const remove = button('앱 삭제', 'secondary uninstall', () => {
+        if (!native.requestUninstall(entry.key, entry.packageId)) {
+          transfer = {message: '앱 삭제 화면을 열 수 없습니다.'};
+          render();
+        }
+      });
+      remove.disabled = Boolean(transfer?.pending);
+      remove.setAttribute('aria-label', `${entry.title} 앱 삭제`);
+      actions.append(remove);
     }
   }
   element.append(actions);
@@ -153,11 +167,17 @@ function render() {
   $('web-count').textContent = catalog ? entries.filter(entry => entry.web).length : '–';
   $('refresh').disabled = state.working;
 
-  const summary = catalog && `공개 저장소 ${catalog.scanned}개 확인 · ${new Intl.DateTimeFormat('ko-KR', {dateStyle: 'short', timeStyle: 'short'}).format(new Date(catalog.checkedAt))}`;
+  const summary = catalog && `공개 저장소 ${catalog.scanned}개 · 마지막 확인 ${checkTime.format(new Date(catalog.checkedAt))}`;
   const incomplete = catalog?.failures.length
     ? `APK 확인 대기 ${catalog.failures.length}개${catalog.limited ? ' · GitHub 요청 한도' : ''}`
     : '';
-  $('status').textContent = [state.notice || summary, incomplete, transfer?.message].filter(Boolean).join(' · ');
+  $('status').textContent = [state.notice, summary, incomplete, transfer?.message].filter(Boolean).join(' · ');
+  const banner = $('hub-update');
+  banner.hidden = !hubUpdate || compareInstalledVersion(hubUpdate.android, installed(hubUpdate)) !== 1;
+  if (!banner.hidden) {
+    banner.replaceChildren(node('span', '', `앱 허브 ${hubUpdate.android.tag} 업데이트 가능`),
+      installAction(hubUpdate, '허브 업데이트', 'primary'));
+  }
 
   const select = $('category');
   const categories = [...new Set(entries.map(entry => entry.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
@@ -198,10 +218,11 @@ const forOwner = owner => bundled.then(data => {
 });
 
 async function update(owner, force = false) {
+  const sameCatalog = sameOwner(state.owner, owner);
   const sequence = ++state.sequence;
   state.owner = owner;
-  state.catalog = null;
-  state.notice = '공개 저장소를 불러오는 중…';
+  if (!sameCatalog) state.catalog = null;
+  state.notice = state.catalog ? '최신 버전을 확인하는 중…' : '공개 저장소를 불러오는 중…';
   state.working = true;
   save('active', owner);
   render();
@@ -212,10 +233,12 @@ async function update(owner, force = false) {
   const hub = isDefault(owner) && cached?.entries.find(entry => entry.packageId === 'app.repositoryhub');
   const bundledBeforeRelease = hub && (!hub.android || compareVersions(hub.android.tag, installed(hub).versionName) === -1);
   const needsDates = cached?.entries.some(entry => entry.web && !('webUpdatedAt' in entry));
-  const recent = cached && !bundledBeforeRelease && !needsDates && !cached.failures.length
-    && Date.now() - Date.parse(cached.checkedAt) < 6 * 60 * 60 * 1000;
+  const saved = read(cacheKey(owner), null);
+  const recent = saved && !bundledBeforeRelease && !needsDates && !saved.failures.length
+    && !checkDue(Date.parse(saved.checkedAt));
   try {
     if (force || !recent) {
+      lastAttempts.set(cacheKey(owner), Date.now());
       const catalog = await loadCatalog(owner, {previous: cached, progress: (done, total) => {
         if (state.sequence === sequence) {
           $('status').textContent = `공개 저장소 확인 중 · ${done}/${total}`;
@@ -235,6 +258,34 @@ async function update(owner, force = false) {
       render();
     }
   }
+}
+
+async function checkHub(force = false) {
+  if (!native || checkingHub || (!force && !checkDue(lastHubAttempt))) return;
+  checkingHub = true;
+  lastHubAttempt = Date.now();
+  try {
+    const entry = (await bundled)?.entries.find(item => item.packageId === 'app.repositoryhub');
+    if (!entry) return;
+    const release = await loadHubRelease();
+    if (release) {
+      hubUpdate = {...entry, android: release};
+      render();
+    }
+  } catch {
+    // The current release remains visible from the last successful check.
+  } finally {
+    checkingHub = false;
+  }
+}
+
+function checkWhileVisible() {
+  if (document.hidden) return;
+  checkHub();
+  if (state.working) return;
+  const key = cacheKey(state.owner);
+  const last = lastAttempts.get(key) ?? Date.parse(read(key, null)?.checkedAt);
+  if (checkDue(last)) update(state.owner, true);
 }
 
 function showAccounts() {
@@ -284,6 +335,7 @@ $('add-account').addEventListener('submit', async event => {
     submit.disabled = true;
     input.disabled = true;
     $('account-status').textContent = '공개 계정을 확인하는 중…';
+    lastAttempts.set(cacheKey(owner), Date.now());
     const catalog = await loadCatalog(owner);
     accounts.push(catalog.owner);
     save('accounts', accounts.slice(1));
@@ -316,7 +368,10 @@ for (const filter of filters) {
 }
 $('search').addEventListener('input', render);
 $('category').addEventListener('change', render);
-$('refresh').addEventListener('click', () => update(state.owner, true));
+$('refresh').addEventListener('click', () => {
+  checkHub(true);
+  update(state.owner, true);
+});
 $('platform-note').textContent = native
   ? 'APK 설치는 Android 시스템 화면에서 확인합니다.'
   : 'Android에서는 APK를 받은 뒤 파일을 열어 설치하거나 업데이트하세요.';
@@ -329,7 +384,13 @@ if (native) {
     transfer = {message, pending};
     render();
   };
-  window.appHubResume = render;
+  window.appHubResume = () => {
+    render();
+    checkWhileVisible();
+  };
 }
 const active = read('active', DEFAULT_OWNER);
 update(accounts.find(owner => sameOwner(owner, active)) ?? DEFAULT_OWNER);
+checkHub();
+document.addEventListener('visibilitychange', checkWhileVisible);
+window.setInterval(checkWhileVisible, 60 * 1000);

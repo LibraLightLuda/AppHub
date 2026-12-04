@@ -1,4 +1,5 @@
 export const DEFAULT_OWNER = 'LibraLightLuda';
+const CHECK_INTERVAL = 30 * 60 * 1000;
 const API = 'https://api.github.com';
 const OWNER = /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i;
 const REPOSITORY = /^[a-z\d_.-]+$/i;
@@ -86,6 +87,25 @@ export function compareVersions(left, right) {
   return 0;
 }
 
+export function compareInstalledVersion(release, current) {
+  if (!current.versionCode) return null;
+  if (current.latestVersionCode) return Math.sign(current.latestVersionCode - current.versionCode);
+  return compareVersions(release.tag, current.versionName);
+}
+
+export function checkDue(value, now = Date.now()) {
+  return !value || now - value >= CHECK_INTERVAL;
+}
+
+export async function loadHubRelease() {
+  const full_name = `${DEFAULT_OWNER}/AppHub`;
+  const response = await fetch(`${API}/repos/${full_name}/releases/latest`, {
+    cache: 'no-cache', signal: AbortSignal.timeout(25000)
+  });
+  if (!response.ok) return null;
+  return pickRelease([await response.json()], {full_name});
+}
+
 export function createEntry(repo, android) {
   const isDefaultOwner = repo.owner.login.toLowerCase() === DEFAULT_OWNER.toLowerCase();
   const preset = isDefaultOwner ? presets[repo.name.toLowerCase()] : null;
@@ -102,7 +122,7 @@ export function createEntry(repo, android) {
     icon: preset?.icon ?? Array.from(repo.name).slice(0, 1).join('').toUpperCase(),
     tone: preset?.tone ?? (mobile ? 'lilac' : 'stone'),
     packageId: preset?.packageId ?? '', mobile, android, web,
-    webUpdatedAt: web ? repo.pushed_at ?? '' : ''
+    webUpdatedAt: repo.pushed_at ?? ''
   };
 }
 
@@ -110,7 +130,7 @@ export function recentServices(entries, filter) {
   const services = [];
   for (const entry of entries) {
     if (entry.mobile && filter !== 'web') {
-      services.push({entry, platform: 'android', updatedAt: entry.android?.publishedAt ?? ''});
+      services.push({entry, platform: 'android', updatedAt: entry.android?.publishedAt || entry.webUpdatedAt || ''});
     }
     if (entry.web && filter !== 'android') {
       services.push({entry, platform: 'web', updatedAt: entry.webUpdatedAt ?? ''});
@@ -134,7 +154,7 @@ export async function loadCatalog(owner, {fetcher = fetch, token = '', previous 
   if (token) headers.Authorization = `Bearer ${token}`;
   async function page(path, n) {
     const response = await fetcher(`${API}${path}${path.includes('?') ? '&' : '?'}per_page=100&page=${n}`, {
-      headers, signal: AbortSignal.timeout(25000)
+      headers, cache: 'no-cache', signal: AbortSignal.timeout(25000)
     });
     if (response.status === 429 || response.status === 403) {
       throw new CatalogError('GitHub 요청 한도에 도달했거나 조회가 제한됐습니다. 잠시 뒤 다시 시도하세요.', response.status);

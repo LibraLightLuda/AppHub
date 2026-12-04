@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -141,7 +142,7 @@ public final class MainActivity extends Activity {
     private final class CatalogBridge {
         @JavascriptInterface public String installed(String key, String expectedPackage, String assetIds) {
             if (!validKey(key)) return "{}";
-            String packageId = expectedPackage.isEmpty() ? records.getString(key + ":package", "") : expectedPackage;
+            String packageId = trackedPackage(key, expectedPackage);
             PackageInfo info = installedInfo(packageId);
             if (info == null) return "{}";
             try {
@@ -150,6 +151,7 @@ public final class MainActivity extends Activity {
                 result.put("versionName", info.versionName);
                 result.put("versionCode", PackageInfoCompat.getLongVersionCode(info));
                 result.put("launchable", getPackageManager().getLaunchIntentForPackage(info.packageName) != null);
+                result.put("removable", isUserApp(info));
                 JSONArray ids = new JSONArray(assetIds);
                 long latest = 0;
                 for (int i = 0; i < ids.length(); i++) {
@@ -168,6 +170,18 @@ public final class MainActivity extends Activity {
             if (intent == null) return false;
             try {
                 startActivity(intent);
+                return true;
+            } catch (ActivityNotFoundException | SecurityException exception) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface public boolean requestUninstall(String key, String expectedPackage) {
+            if (!validKey(key)) return false;
+            String packageId = trackedPackage(key, expectedPackage);
+            if (!isUserApp(installedInfo(packageId))) return false;
+            try {
+                startActivity(new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageId, null)));
                 return true;
             } catch (ActivityNotFoundException | SecurityException exception) {
                 return false;
@@ -204,6 +218,14 @@ public final class MainActivity extends Activity {
 
     private static boolean validPackage(String packageId) {
         return packageId.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+");
+    }
+
+    private String trackedPackage(String key, String expectedPackage) {
+        return expectedPackage.isEmpty() ? records.getString(key + ":package", "") : expectedPackage;
+    }
+
+    private static boolean isUserApp(PackageInfo info) {
+        return info != null && info.applicationInfo != null && (info.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0;
     }
 
     @SuppressWarnings("deprecation")
@@ -245,7 +267,7 @@ public final class MainActivity extends Activity {
             downloadBytes(target, key, apk, digest, size);
             PackageInfo archive = getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
             if (archive == null || !validPackage(archive.packageName)) throw new ApkException("설치 가능한 APK 파일이 아닙니다.");
-            String knownPackage = expectedPackage.isEmpty() ? records.getString(key + ":package", "") : expectedPackage;
+            String knownPackage = trackedPackage(key, expectedPackage);
             if (!knownPackage.isEmpty() && !archive.packageName.equals(knownPackage)) {
                 throw new ApkException("이 APK의 패키지 이름이 등록된 앱과 다릅니다.");
             }

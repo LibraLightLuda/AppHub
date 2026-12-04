@@ -1,21 +1,21 @@
 {
   "owner": "LibraLightLuda",
-  "checkedAt": "2026-12-04T11:22:13.135Z",
+  "checkedAt": "2026-12-04T11:31:21.505Z",
   "scanned": 12,
   "failures": [],
   "completed": [
     "AppHub",
-    "FileShare",
-    "AudioFlow",
     "ClearDiscord",
-    "LibraLightLuda.github.io",
+    "AudioFlow",
+    "FileShare",
     "FullAuto100",
+    "LibraLightLuda.github.io",
     "orbit-breaker",
     "loa-gem-roster",
     "Painter",
     "ProductLens",
-    "quizQuiz",
-    "VoiceArchive"
+    "VoiceArchive",
+    "quizQuiz"
   ],
   "limited": false,
   "entries": [
@@ -62,7 +62,7 @@
         "url": "https://github.com/LibraLightLuda/VoiceArchive/releases/tag/v0.1.4"
       },
       "web": "",
-      "webUpdatedAt": ""
+      "webUpdatedAt": "2026-12-01T15:09:31Z"
     },
     {
       "key": "libralightluda/painter",
@@ -93,21 +93,21 @@
       "packageId": "app.repositoryhub",
       "mobile": true,
       "android": {
-        "tag": "v1.0.0",
-        "publishedAt": "2026-12-04T11:11:40Z",
+        "tag": "v1.0.1",
+        "publishedAt": "2026-12-04T11:23:33Z",
         "assets": [
           {
-            "id": "831799982",
-            "name": "AppHub-1.0.0.apk",
-            "url": "https://github.com/LibraLightLuda/AppHub/releases/download/v1.0.0/AppHub-1.0.0.apk",
-            "size": 1742079,
-            "digest": "sha256:7975daa1e617a60c72fcc117a4ce7824d808131796d48aeb5ace7c8be7f8fd20"
+            "id": "831846240",
+            "name": "AppHub-1.0.1.apk",
+            "url": "https://github.com/LibraLightLuda/AppHub/releases/download/v1.0.1/AppHub-1.0.1.apk",
+            "size": 1746175,
+            "digest": "sha256:012eb7af16430ac288aaa6d7f5c159f0183fc11d0b56bb8cf68e32370ad7dd6f"
           }
         ],
-        "url": "https://github.com/LibraLightLuda/AppHub/releases/tag/v1.0.0"
+        "url": "https://github.com/LibraLightLuda/AppHub/releases/tag/v1.0.1"
       },
       "web": "https://libralightluda.github.io/AppHub/",
-      "webUpdatedAt": "2026-12-04T11:13:03Z"
+      "webUpdatedAt": "2026-12-04T11:23:33Z"
     },
     {
       "key": "libralightluda/productlens",
@@ -136,7 +136,7 @@
         "url": "https://github.com/LibraLightLuda/ProductLens/releases/tag/v1.1.3"
       },
       "web": "",
-      "webUpdatedAt": ""
+      "webUpdatedAt": "2026-12-01T15:09:28Z"
     },
     {
       "key": "libralightluda/audioflow",
@@ -165,7 +165,7 @@
         "url": "https://github.com/LibraLightLuda/AudioFlow/releases/tag/v1.12.1"
       },
       "web": "",
-      "webUpdatedAt": ""
+      "webUpdatedAt": "2026-12-04T09:49:32Z"
     },
     {
       "key": "libralightluda/cleardiscord",
