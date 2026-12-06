@@ -13,7 +13,6 @@ const presets = {
   'loa-gem-roster': {title: '로스트아크 보석 계산기', description: '원정대의 거래 가능 보석과 11개 슬롯을 계산.', category: '게임 도구', web: 'https://roster-gem-planner.pages.dev/', icon: '◇', tone: 'lilac'},
   painter: {title: '손끝 · Painter', description: '브라우저에서 열어 바로 그리는 그림 도구.', category: '창작', icon: '✎', tone: 'stone'},
   fileshare: {title: 'FileShare', description: '브라우저에서 사용하는 파일 공유 도구.', category: '생활 도구', icon: '↗', tone: 'blue'},
-  cleardiscord: {title: 'ClearDiscord', description: 'Discord에서 내가 보낸 메시지를 정리하는 웹 도구.', category: '생활 도구', icon: '◫', tone: 'blue'},
   'orbit-breaker': {title: 'Orbit Breaker', description: '업적, 랭킹과 고스트 리플레이가 있는 생존 게임.', category: '게임', icon: '◉', tone: 'lime'},
   quizquiz: {title: 'NumberCal', description: '브라우저에서 즐기는 숫자 퀴즈와 학습 도구.', category: '게임', icon: '?', tone: 'peach'}
 };

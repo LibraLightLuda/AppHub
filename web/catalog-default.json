@@ -168,22 +168,6 @@
       "webUpdatedAt": "2026-12-04T09:49:32Z"
     },
     {
-      "key": "libralightluda/cleardiscord",
-      "repo": "ClearDiscord",
-      "owner": "LibraLightLuda",
-      "url": "https://github.com/LibraLightLuda/ClearDiscord",
-      "title": "ClearDiscord",
-      "description": "Discord에서 내가 보낸 메시지를 정리하는 웹 도구.",
-      "category": "생활 도구",
-      "icon": "◫",
-      "tone": "blue",
-      "packageId": "",
-      "mobile": false,
-      "android": null,
-      "web": "https://libralightluda.github.io/ClearDiscord/",
-      "webUpdatedAt": "2026-12-04T10:46:00Z"
-    },
-    {
       "key": "libralightluda/fileshare",
       "repo": "FileShare",
       "owner": "LibraLightLuda",
