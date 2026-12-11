@@ -9,8 +9,8 @@ android {
         applicationId 'app.repositoryhub'
         minSdk 26
         targetSdk 36
-        versionCode 7
-        versionName '1.0.6'
+        versionCode 8
+        versionName '1.0.7'
     }
     sourceSets {
         main.assets.srcDirs = [rootProject.file('../web')]

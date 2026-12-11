@@ -428,15 +428,20 @@ $('add-account').addEventListener('submit', async event => {
   }
 });
 
+function renderFilterChange() {
+  render();
+  $('content').firstElementChild?.classList.add('catalog-change');
+}
+
 for (const filter of filters) {
   filter.addEventListener('click', () => {
     state.filter = filter.dataset.filter;
     for (const control of filters) control.setAttribute('aria-pressed', String(control === filter));
-    render();
+    renderFilterChange();
   });
 }
 $('search').addEventListener('input', render);
-$('category').addEventListener('change', render);
+$('category').addEventListener('change', renderFilterChange);
 $('refresh').addEventListener('click', () => {
   checkHub(true);
   update(state.owner, true);
@@ -451,7 +456,7 @@ if (!native) {
 if (native) {
   const hubLink = anchor('허브 웹 열기', HUB_WEB_URL, 'secondary hub-web-link');
   hubLink.append(icon('outbound'));
-  $('intro-info').after(hubLink);
+  $('intro-info').append(hubLink);
   window.appHubTransfer = (message, pending) => {
     transfer = {message, pending};
     render();
