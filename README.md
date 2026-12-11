@@ -7,6 +7,7 @@
 ## 사용하기
 
 - **웹 서비스**의 **웹 열기** 버튼은 서비스 주소를 엽니다.
+- Android 앱의 첫 화면에 있는 **허브 웹 열기**를 누르면 앱 허브의 웹 버전이 브라우저에서 열립니다. 기본 계정의 **웹 서비스** 목록에서도 앱 허브 카드를 통해 열 수 있습니다.
 - **Android 앱**은 GitHub의 정식 릴리스에 첨부된 APK로 설치합니다. Android 버전에서는 설치된 앱을 열거나, 최신 APK를 내려받고 Android 설치 화면에서 업데이트를 확인할 수 있습니다. 첫 설치에는 설정에서 앱 허브의 **이 출처 허용**을 켜야 할 수 있습니다.
 - 설치된 일반 앱에서 **앱 삭제**를 누르면 Android 삭제 확인 화면이 열립니다.
 - 웹 버전의 **최신 APK 받기**는 다운로드 링크입니다. Android 기기에서 다운로드한 파일을 열어 설치하거나 업데이트하세요.
@@ -33,3 +34,9 @@ GitHub의 익명 API 한도에 걸리면 확인한 항목을 보관하고 새로
 `npm test`로 카탈로그 검사를 실행합니다. `web/`을 정적 HTTP 서버에 올리면 웹 버전이 실행됩니다. Node.js 22 이상에서 `npm run catalog`로 기본 목록을 갱신합니다. `GH_TOKEN`은 목록을 생성하는 개발 및 GitHub Actions 환경에서만 선택적으로 사용합니다. 배포된 앱과 사이트는 로그인 없이 동작합니다.
 
 Android는 JDK 17과 Android SDK 36이 필요합니다. `android/`에서 `./gradlew :app:assembleRelease`를 실행합니다. Windows에서는 `gradlew.bat :app:assembleRelease`를 사용하세요. 업데이트 가능한 APK를 배포하려면 이전 릴리스와 같은 키로 서명하고 `versionCode`를 올립니다.
+
+## 디자인 및 라이선스
+
+- Damir Sokolovsky의 디자인 절차를 적용했습니다. [unslop · CC BY 4.0](https://heydamir.design/unslop)
+- Noto Sans KR은 원본을 한국어 UI용 WOFF2로 줄여 포함합니다. [Google Fonts 원본](https://github.com/google/fonts/tree/4efc2774c63917927efe769ca845def6bd6debae/ofl/notosanskr) · [SIL Open Font License](web/fonts/OFL.txt)
+- 선 아이콘은 Lucide를 바탕으로 만들었습니다. [Lucide](https://lucide.dev/) · [아이콘 라이선스](web/icons.LICENSE)

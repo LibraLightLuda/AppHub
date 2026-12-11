@@ -1,7 +1,8 @@
 export const DEFAULT_OWNER = 'LibraLightLuda';
+export const HUB_WEB_URL = 'https://libralightluda.github.io/AppHub/';
 const CHECK_INTERVAL = 30 * 60 * 1000;
 const API = 'https://api.github.com';
-const PUBLISHED_CATALOG = 'https://libralightluda.github.io/AppHub/catalog-default.json';
+const PUBLISHED_CATALOG = `${HUB_WEB_URL}catalog-default.json`;
 const OWNER = /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i;
 const REPOSITORY = /^[a-z\d_.-]+$/i;
 
@@ -9,7 +10,7 @@ const presets = {
   audioflow: {title: 'AudioFlow', description: '음악과 오디오를 듣고 정리하는 플레이어.', category: '오디오', packageId: 'app.audioflow', icon: '♪', tone: 'lilac'},
   voicearchive: {title: '소리책', description: '개인 음성 기록, 온디바이스 전사, 자막 편집.', category: '기록', packageId: 'app.voicearchive', icon: '≋', tone: 'lime'},
   productlens: {title: '제품렌즈', description: '바코드와 한국어 OCR로 제품 이미지를 정리.', category: '생활 도구', packageId: 'app.productlens', icon: '⊡', tone: 'peach'},
-  apphub: {title: '앱 허브', description: 'GitHub 공개 앱과 웹 서비스를 한곳에서 실행.', category: '생활 도구', packageId: 'app.repositoryhub', icon: '✦', tone: 'lilac'},
+  apphub: {title: '앱 허브', description: 'GitHub 공개 앱과 웹 서비스를 한곳에서 실행.', category: '생활 도구', packageId: 'app.repositoryhub', web: HUB_WEB_URL, icon: '✦', tone: 'lilac'},
   'loa-gem-roster': {title: '로스트아크 보석 계산기', description: '원정대의 거래 가능 보석과 11개 슬롯을 계산.', category: '게임 도구', web: 'https://roster-gem-planner.pages.dev/', icon: '◇', tone: 'lilac'},
   painter: {title: '손끝 · Painter', description: '브라우저에서 열어 바로 그리는 그림 도구.', category: '창작', icon: '✎', tone: 'stone'},
   fileshare: {title: 'FileShare', description: '브라우저에서 사용하는 파일 공유 도구.', category: '생활 도구', icon: '↗', tone: 'blue'},

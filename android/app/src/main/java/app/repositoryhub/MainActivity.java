@@ -63,7 +63,7 @@ public final class MainActivity extends Activity {
         records = getSharedPreferences("apk_records", MODE_PRIVATE);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(21, 21, 25));
+        root.setBackgroundColor(Color.rgb(21, 23, 26));
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             var bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
@@ -71,7 +71,7 @@ public final class MainActivity extends Activity {
             return WindowInsetsCompat.CONSUMED;
         });
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(21, 21, 25));
+        web.setBackgroundColor(Color.rgb(21, 23, 26));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
@@ -91,6 +91,7 @@ public final class MainActivity extends Activity {
                     WebResourceResponse response = assets.shouldInterceptRequest(uri);
                     if (response != null) {
                         if (uri.getPath().endsWith(".js")) response.setMimeType("text/javascript");
+                        if (uri.getPath().endsWith(".woff2")) response.setMimeType("font/woff2");
                         return response;
                     }
                 }

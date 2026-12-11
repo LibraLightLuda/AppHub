@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {checkDue, compareInstalledVersion, compareVersions, createEntry, DEFAULT_OWNER, loadCatalog, loadHubRelease, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
+import {checkDue, compareInstalledVersion, compareVersions, createEntry, DEFAULT_OWNER, HUB_WEB_URL, loadCatalog, loadHubRelease, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
 
 const repo = (name, options = {}) => ({
   name, owner: {login: 'sample-owner'}, full_name: `sample-owner/${name}`, private: false, ...options
@@ -89,6 +89,14 @@ test('catalog groups both platforms in one card and sorts by the latest visible 
   assert.equal(appOnly.updatedAt, android.publishedAt);
   assert.equal(appOnly.updateSource, 'APK 게시');
   assert.equal(recentServices(entries, 'web').every(service => !service.android), true);
+});
+
+test('the official hub is a web service even if repository website metadata is unavailable', () => {
+  const hub = createEntry(repo('AppHub', {owner: {login: DEFAULT_OWNER}, full_name: `${DEFAULT_OWNER}/AppHub`}), null);
+  assert.equal(hub.web, HUB_WEB_URL);
+  assert.equal(recentServices([hub], 'all').length, 1);
+  assert.equal(recentServices([hub], 'web')[0].website, hub);
+  assert.equal(createEntry(repo('AppHub'), null), null);
 });
 
 test('cross-repository pairing is limited to one Android app and an identical public URL under the same owner', () => {

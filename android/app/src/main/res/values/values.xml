@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">앱 허브</string>
     <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#151519</item>
-        <item name="android:colorAccent">#D9F891</item>
+        <item name="android:windowBackground">#15171A</item>
+        <item name="android:colorAccent">#A9C8F6</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

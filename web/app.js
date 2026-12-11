@@ -1,4 +1,4 @@
-import {checkDue, compareInstalledVersion, compareVersions, DEFAULT_OWNER, loadCatalog, loadHubRelease, loadPublishedCatalog, parseOwner, recentServices} from './catalog.js';
+import {checkDue, compareInstalledVersion, compareVersions, DEFAULT_OWNER, HUB_WEB_URL, loadCatalog, loadHubRelease, loadPublishedCatalog, parseOwner, recentServices} from './catalog.js';
 
 const $ = id => document.getElementById(id);
 const native = window.AppHubAndroid;
@@ -57,11 +57,23 @@ function anchor(text, url, className) {
   return link;
 }
 
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'ui-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', `icons.svg#${name}`);
+  svg.append(use);
+  return svg;
+}
+
 function repositoryLinks(repositories) {
   const list = node('div', 'repo-list');
   for (const entry of repositories) {
     const row = node('div', 'repo-row');
-    const link = anchor(`GitHub · ${entry.repo} ↗`, entry.url, 'repo-link');
+    const link = anchor(`GitHub · ${entry.repo}`, entry.url, 'repo-link');
+    link.append(icon('outbound'));
     link.title = entry.url;
     const copy = button('주소 복사', 'repo-copy', async () => {
       try {
@@ -125,9 +137,8 @@ function installAction(entry, label, className) {
 
 function card({entry, repositories, android, website, updatedAt, updateSource}) {
   const element = node('article', 'card');
-  const head = node('div', 'card-head');
-  const mark = node('span', `app-mark ${entry.tone}`, entry.icon);
-  mark.setAttribute('aria-hidden', 'true');
+  const mark = node('span', 'app-mark');
+  mark.append(icon(android && website ? 'layers' : android ? 'phone' : 'globe'));
   const name = node('div', 'card-name');
   const current = android ? installed(android) : {};
   const versionOrder = android?.android ? compareInstalledVersion(android.android, current) : null;
@@ -143,18 +154,19 @@ function card({entry, repositories, android, website, updatedAt, updateSource}) 
   name.append(node('h3', '', entry.title));
   if (metadata.length) name.append(node('p', 'meta', metadata.join(' · ')));
   if (Number.isFinite(Date.parse(updatedAt))) {
-    const date = node('time', 'meta update-date', `마지막 업데이트 ${serviceDate.format(new Date(updatedAt))}`);
+    const date = node('time', 'meta update-date', `업데이트 ${serviceDate.format(new Date(updatedAt))}`);
     date.dateTime = updatedAt;
     date.title = `${updateSource} · ${checkTime.format(new Date(updatedAt))}`;
     name.append(date);
   }
-  head.append(mark, name);
-  element.append(head, node('p', 'description', entry.description));
+  if (entry.description) name.append(node('p', 'description', entry.description));
 
   const actions = node('div', 'card-actions');
+  const launchers = node('div', 'launchers');
+  const secondaryActions = node('div', 'secondary-actions');
   if (android) {
     if (current.launchable) {
-      actions.append(button('앱 열기', 'primary', () => {
+      launchers.append(button('앱 열기', 'primary', () => {
         if (!native.launch(current.packageId)) {
           transfer = {message: '앱을 열 수 없습니다. 설치 상태를 확인하세요.'};
           render();
@@ -165,10 +177,11 @@ function card({entry, repositories, android, website, updatedAt, updateSource}) 
       const label = native
         ? (versionOrder === 1 ? '업데이트' : (current.versionCode ? 'APK 확인' : 'APK 설치'))
         : '최신 APK 받기';
-      actions.append(installAction(android, label, current.launchable ? 'secondary' : 'primary'),
-        anchor('릴리스', android.android.url, 'secondary'));
+      const apkControls = current.launchable ? secondaryActions : launchers;
+      apkControls.append(installAction(android, label, current.launchable ? 'secondary' : 'primary'));
+      secondaryActions.append(anchor('릴리스', android.android.url, 'secondary'));
     } else {
-      actions.append(node('span', 'meta', '공개 설치 파일 없음'));
+      secondaryActions.append(node('span', 'meta', '공개 설치 파일 없음'));
     }
     if (current.removable && typeof native?.requestUninstall === 'function') {
       const remove = button('앱 삭제', 'secondary uninstall', () => {
@@ -179,13 +192,21 @@ function card({entry, repositories, android, website, updatedAt, updateSource}) 
       });
       remove.disabled = Boolean(transfer?.pending);
       remove.setAttribute('aria-label', `${android.title} 앱 삭제`);
-      actions.append(remove);
+      secondaryActions.append(remove);
     }
   }
   if (website) {
-    actions.append(anchor('웹 열기 ↗', website.web, actions.querySelector('.primary') ? 'secondary' : 'primary'));
+    const label = website.web === HUB_WEB_URL ? '허브 웹 열기' : '웹 열기';
+    const open = anchor(label, website.web, launchers.childElementCount ? 'secondary' : 'primary');
+    open.append(icon('outbound'));
+    launchers.append(open);
   }
-  element.append(actions, repositoryLinks(repositories));
+  if (launchers.childElementCount > 1) launchers.classList.add('launch-pair');
+  if (launchers.childElementCount) actions.append(launchers);
+  if (secondaryActions.childElementCount) actions.append(secondaryActions);
+  const controls = node('div', 'card-controls');
+  controls.append(actions, repositoryLinks(repositories));
+  element.append(mark, name, controls);
   return element;
 }
 
@@ -231,7 +252,7 @@ function render() {
   const group = node('section', 'group');
   const header = node('div', 'group-heading');
   header.append(node('h2', '', platformTitles[state.filter] ?? '최근 업데이트'), node('span', '', `${items.length}개`));
-  const grid = node('div', 'grid');
+  const grid = node('div', 'service-list');
   grid.append(...items.map(card));
   group.append(header, grid);
   $('content').replaceChildren(group);
@@ -428,6 +449,9 @@ if (!native) {
   $('project-link').rel = 'noopener noreferrer';
 }
 if (native) {
+  const hubLink = anchor('허브 웹 열기', HUB_WEB_URL, 'secondary hub-web-link');
+  hubLink.append(icon('outbound'));
+  $('intro-info').after(hubLink);
   window.appHubTransfer = (message, pending) => {
     transfer = {message, pending};
     render();
