@@ -245,7 +245,7 @@ dialog::backdrop { background: #0c0e12b8; }
 .stats-panel table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
 .stats-panel th, .stats-panel td { padding: 8px 4px; border-block-end: 1px solid var(--edge); text-align: right; }
 .stats-panel th { font-weight: 500; color: var(--secondary); }
-.stats-panel th:first-child, .stats-panel td:first-child { width: 34%; text-align: left; }
+.stats-panel th:first-child, .stats-panel td:first-child { width: 30%; text-align: left; }
 .stat-detail { text-align: start; background: transparent; color: var(--accent); border: 0; min-height: 36px; padding: 0; overflow-wrap: anywhere; }
 .stats-panel small { display: block; color: var(--muted); font-size: 11px; }
 .stat-summary { background: var(--raised); }
@@ -256,7 +256,8 @@ dialog::backdrop { background: #0c0e12b8; }
   .stat-ranges { gap: 4px; }
   .stat-ranges button, .stats-open { padding-inline: 4px; font-size: 12px; }
   .stats-panel table { font-size: 12px; }
-  .stats-panel th:first-child { width: 32%; }
+  .stats-panel th:first-child { width: 27%; }
+  .stats-panel th, .stats-panel td { padding-inline: 3px; }
 }
 @keyframes surface-enter {
   from { opacity: .4; transform: translateY(4px); }

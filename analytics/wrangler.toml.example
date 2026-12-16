@@ -1,0 +1,9 @@
+name = "apphub-analytics"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "apphub-analytics"
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "migrations"

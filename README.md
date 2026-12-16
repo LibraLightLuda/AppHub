@@ -12,9 +12,24 @@
 
 - **현재 누적**은 카드와 동일한 정식 APK 누적 횟수입니다. **마지막 누적**은 선택 기간 안의 마지막 관측값입니다. **기간 증가**는 시작일 전날의 마지막 기록을 기준으로 하며, 전날 자료가 없으면 선택 기간의 첫 기록을 사용합니다. 관측이 없거나 첫 기록만 있거나 누적값 감소가 관측된 구간은 증가량을 표시하지 않습니다.
 - 기본 계정은 Pages 배포 때 이전 공개 카탈로그의 기록을 이어 받습니다. 앱과 웹은 계정별로 새로고침 결과를 보관합니다. 최근 366일의 첫 기록과 마지막 기록, 누적 감소 전후 기록을 유지합니다.
-- **조회**는 GitHub 저장소 페이지 조회수입니다. 원격 웹사이트 방문이나 앱 실행은 수집하지 않습니다. 표의 일수는 조회 자료가 있는 날짜 수입니다. 자료가 없는 날은 0으로 채우지 않습니다.
-- 소유자 PC의 GitHub CLI에 조회 권한이 있으면 프로젝트에서 `npm run traffic`을 실행하거나 Windows에서 `통계 갱신.cmd`를 엽니다. 다른 소유자는 `npm run traffic -- 계정명`을 사용합니다. GitHub가 제공하는 최근 14일의 일별 자료를 기존 자료와 합칩니다. 장기 기록은 14일이 지나기 전에 다시 갱신하세요.
-- `dist/계정명-stats.html`은 오프라인 보고서입니다. Android와 웹에서 **조회수 파일 불러오기**를 눌러 `dist/계정명-views.json`을 가져오면 기기에 저장됩니다. 새 자료는 파일을 다시 불러오면 반영됩니다. **조회 기록 지우기**는 해당 기기에 가져온 조회수만 삭제합니다. 소유자용 자료는 Git 저장소, 공개 Pages 및 APK에 포함되지 않습니다.
+- **웹 방문**은 등록한 웹 서비스의 페이지가 브라우저에 표시된 횟수입니다. 허브를 거치지 않고 접속해도 집계합니다. 새로고침으로 새 페이지를 표시한 경우도 포함합니다. **저장소 조회**는 GitHub 저장소 페이지의 조회수입니다. 표의 일수는 기록이 있는 날짜 수입니다. 수집을 시작하기 전의 웹 방문 기록은 복원할 수 없습니다.
+- 기본 계정은 통계를 열 때 최신 공개 집계를 자동으로 읽습니다. GitHub Pages 배포 작업이 약 6시간마다 자료를 갱신합니다. 기존에 이 기기로 가져온 조회 기록은 계속 표시되며, 날짜가 겹치면 자동 집계 값을 사용합니다.
+- 소유자 PC에서 `npm run traffic` 또는 Windows의 `통계 갱신.cmd`를 실행하면 비공개 HTML 보고서와 조회 자료도 갱신할 수 있습니다. 다른 소유자는 `npm run traffic -- 계정명`으로 보고서를 만들고 해당 계정에서 가져올 수 있습니다.
+
+#### 자동 수집 설정
+
+기본 계정의 자동 통계는 공개 사이트와 앱에서 읽을 수 있는 **저장소별 일 합계**만 배포합니다. GitHub 토큰은 Actions 시크릿에 저장합니다. 방문 수집기는 D1에 UTC 날짜, 서비스 키, 횟수만 저장합니다.
+
+1. `analytics/wrangler.toml.example`을 `analytics/wrangler.toml`로 복사합니다. Cloudflare에서 `apphub-analytics` D1 데이터베이스를 만들고 발급받은 ID를 붙여 넣은 뒤, `analytics`에서 `npx wrangler d1 migrations apply apphub-analytics --remote`와 `npx wrangler deploy`를 실행합니다.
+2. AppHub 저장소의 Actions 변수 `APPHUB_VISITS_URL`에 수집기 HTTPS 주소를 호스트까지 지정합니다. AppHub 웹은 Pages 배포 때 방문 스크립트를 생성합니다. 다른 서비스는 `node tools/install-beacon.mjs owner/repository <HTML-경로> <수집기-주소>`로 실제 배포 엔트리에 스크립트를 추가합니다.
+3. GitHub에서 지정한 공개 저장소의 **Administration: Read-only** 권한을 가진 전용 토큰을 AppHub의 Actions 시크릿 `APPHUB_TRAFFIC_TOKEN`에 설정합니다. Pages 배포 작업이 GitHub의 최근 14일 조회수를 기존 일별 자료에 합칩니다. 일부 조회에 실패하면 해당 저장소의 기존 기록을 유지합니다.
+
+| 서비스 | 배포 HTML |
+|---|---|
+| AppHub | `web/index.html` |
+| FileShare, Painter, quizQuiz, TraceLens | `index.html` |
+| orbit-breaker | `web/index.html` |
+| loa-gem-roster | `site/index.html` |
 
 ### 실행과 업데이트
 

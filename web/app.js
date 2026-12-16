@@ -197,6 +197,12 @@ function card({entry, repositories, android, website, updatedAt, updateSource}) 
     total.prepend(icon('download'));
     downloads.append(total, node('span', '', '최신 버전 ' + format(latestDownloads)));
     name.append(downloads);
+  } else if (website) {
+    const stats = button('기간별 통계', 'download-detail', () => openStats(state.catalog, website.key));
+    stats.setAttribute('aria-label', website.title + ' 기간별 통계');
+    stats.setAttribute('aria-haspopup', 'dialog');
+    stats.prepend(icon('chart'));
+    name.append(stats);
   }
   if (entry.description) name.append(node('p', 'description', entry.description));
 
@@ -316,16 +322,24 @@ const sameOwner = (a, b) => a.toLowerCase() === b.toLowerCase();
 function openStats(catalog, repositoryKey) {
   const key = 'views:' + catalog.owner.toLowerCase();
   const dialog = $('stats-dialog');
-  const merge = mountStats($('stats-panel'), catalog, read(key, {}), views => save(key, views), repositoryKey);
+  const defaultOwner = isDefault(catalog.owner);
+  const analyticsKey = 'analytics:' + catalog.owner.toLowerCase();
+  const initial = {...catalog, analytics: catalog.analytics ?? read(analyticsKey, {})};
+  const merge = mountStats($('stats-panel'), initial, read(key, {}),
+    defaultOwner ? undefined : views => save(key, views), repositoryKey);
   dialog.showModal();
   dialog.scrollTop = 0;
   // The local catalog can predate the latest shared observations.
-  if (isDefault(catalog.owner)) {
+  if (defaultOwner) {
     loadPublishedCatalog().then(published => {
       if (!published || !dialog.open || state.catalog !== catalog) return;
       catalog.history = downloadHistory(published, catalog);
+      if (published.analytics) {
+        catalog.analytics = published.analytics;
+        save(analyticsKey, published.analytics);
+      }
       save(cacheKey(catalog.owner), catalog);
-      merge(catalog.history);
+      merge(catalog.history, catalog.analytics);
     });
   }
 }

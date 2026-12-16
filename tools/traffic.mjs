@@ -19,6 +19,7 @@ const isDefault = owner.toLowerCase() === DEFAULT_OWNER.toLowerCase();
 const bundled = isDefault ? JSON.parse(await read('catalog-default.json')) : null;
 const published = isDefault ? await loadPublishedCatalog() : null;
 catalog.history = downloadHistory(bundled, published, {history: await previous('history.json', {})}, catalog);
+catalog.analytics = published?.analytics;
 const report = await previous('views.json', {owner, format: 'apphub-views-1', views: {}});
 let updated = 0;
 for (const entry of catalog.entries) {

@@ -42,9 +42,14 @@ export function periodStats(series = [], views = {}, start, end) {
   const last = observations.at(-1);
   const reset = observations.some(([, count], i) => i && count < observations[i - 1][1]);
   const downloads = first === last || reset ? null : last[1] - first[1];
-  const daily = Object.entries(views).filter(([day, count]) => validDate(day) && day >= start && day <= end && validCount(count));
+  const daily = periodCount(views, start, end);
   return {downloads, reset, first: first?.[0], last: last?.[0], startTotal: first?.[1] ?? null, endTotal: last?.[1] ?? null, points,
-    views: daily.length ? daily.reduce((sum, [, count]) => sum + count, 0) : null, days: daily.length};
+    views: daily.count, days: daily.days};
+}
+
+export function periodCount(byDay = {}, start, end) {
+  const days = Object.entries(byDay).filter(([day, count]) => validDate(day) && day >= start && day <= end && validCount(count));
+  return {count: days.length ? days.reduce((sum, [, count]) => sum + count, 0) : null, days: days.length};
 }
 
 export function currentDownloadTotal(entry) {
@@ -129,6 +134,7 @@ export function mountStats(root, catalog, views = {}, saveViews, initialKey = ''
   const today = isoDate(Date.now());
   const entries = catalog.entries;
   let history = downloadHistory(catalog);
+  let analytics = catalog.analytics ?? {};
   const period = el('div', undefined, 'stat-ranges');
   const dates = el('div', undefined, 'stat-dates');
   const select = el('select');
@@ -146,11 +152,12 @@ export function mountStats(root, catalog, views = {}, saveViews, initialKey = ''
     return input;
   });
   const results = el('div');
-  const note = el('p', 'UTC 기준 · APK 다운로드는 GitHub 릴리스 집계, 조회는 GitHub 저장소 페이지 집계입니다.', 'stat-note');
+  const note = el('p', 'UTC 기준 · 웹 방문은 서비스 페이지가 표시된 횟수입니다. 저장소 조회는 GitHub 집계입니다. — 는 기록이 없는 구간입니다.', 'stat-note');
+  const lastSync = el('p', '', 'stat-note');
   const help = el('p', '증가량은 기간 시작 전날의 마지막 기록부터 계산합니다. 전날 자료가 없으면 기간 내 첫 기록을 기준으로 삼습니다. 누적 수가 감소한 구간은 증가량을 표시하지 않습니다.', 'stat-note');
   const status = el('p', '', 'stat-note');
   status.setAttribute('role', 'status');
-  root.replaceChildren(period, dates, select, note, results, help);
+  root.replaceChildren(period, dates, select, note, lastSync, results, help);
   if (saveViews) {
     const picker = el('input');
     picker.type = 'file';
@@ -196,6 +203,11 @@ export function mountStats(root, catalog, views = {}, saveViews, initialKey = ''
       button.setAttribute('aria-pressed', String(to === today && from === isoDate(Date.now() - (Number(button.value)-1)*dayMs)));
     }
     results.replaceChildren();
+    const updates = [];
+    if (analytics.webCheckedAt) updates.push('웹 방문 ' + shortTime(analytics.webCheckedAt));
+    if (analytics.viewsCheckedAt) updates.push('저장소 조회 ' + shortTime(analytics.viewsCheckedAt));
+    lastSync.textContent = updates.length ? '자동 갱신 · ' + updates.join(' · ') + ' UTC' : '';
+    lastSync.hidden = !updates.length;
     if (!validDate(from) || !validDate(to) || from > to || to > today) {
       results.append(el('p', '시작일부터 오늘까지의 날짜를 순서대로 선택하세요.'));
       return;
@@ -207,7 +219,7 @@ export function mountStats(root, catalog, views = {}, saveViews, initialKey = ''
     }
     const table = el('table');
     const head = table.createTHead().insertRow();
-    for (const label of [select.value ? '날짜' : '저장소', '마지막 누적', '기간 증가', '조회수']) {
+    for (const label of [select.value ? '날짜' : '저장소', '마지막 누적', '기간 증가', '웹 방문', '저장소 조회']) {
       const th = el('th', label);
       th.scope = 'col';
       head.append(th);
@@ -215,7 +227,7 @@ export function mountStats(root, catalog, views = {}, saveViews, initialKey = ''
     const body = table.createTBody();
     function row(entry, label, a, b, summary = false) {
       const series = history[entry.key]?.filter(([time]) => time <= catalog.checkedAt);
-      const stats = periodStats(series, views[entry.key], a, b);
+      const stats = periodStats(series, {...views[entry.key], ...analytics.views?.[entry.key]}, a, b);
       const tr = body.insertRow();
       const title = tr.insertCell();
       if (!select.value) {
@@ -239,6 +251,11 @@ export function mountStats(root, catalog, views = {}, saveViews, initialKey = ''
         title.append(el('small', '현재 누적 ' + display(current)));
         if (stats.last && stats.last.slice(0, 10) !== b) cumulative.append(el('small', stats.last.slice(0,10) + ' 기준'));
       }
+      const web = tr.insertCell();
+      const visits = periodCount(analytics.visits?.[entry.key], a, b);
+      web.textContent = display(visits.count);
+      if (visits.days && a !== b) web.append(el('small', visits.days + '/' + days + '일 기록'));
+      else if (visits.count === null && entry.web && (!select.value || summary)) web.append(el('small', '기록 없음'));
       const hits = tr.insertCell();
       hits.textContent = display(stats.views);
       if (stats.days && a !== b) hits.append(el('small', stats.days + '/' + days + '일'));
@@ -273,5 +290,9 @@ export function mountStats(root, catalog, views = {}, saveViews, initialKey = ''
     period.append(button);
   }
   period.children[2].click();
-  return updated => { history = updated; draw(); };
+  return (updatedHistory, updatedAnalytics) => {
+    history = updatedHistory;
+    if (updatedAnalytics) analytics = updatedAnalytics;
+    draw();
+  };
 }

@@ -29,6 +29,8 @@ jobs:
       - run: npm run catalog
         env:
           GH_TOKEN: ${{ github.token }}
+          APPHUB_TRAFFIC_TOKEN: ${{ secrets.APPHUB_TRAFFIC_TOKEN }}
+          APPHUB_VISITS_URL: ${{ vars.APPHUB_VISITS_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

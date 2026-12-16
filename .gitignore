@@ -4,3 +4,5 @@ android/local.properties
 .signing/
 dist/
 node_modules/
+analytics/wrangler.toml
+.wrangler/
