@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {checkDue, compareInstalledVersion, compareVersions, createEntry, DEFAULT_OWNER, HUB_WEB_URL, loadCatalog, loadHubRelease, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
+import {appStates, checkDue, compareInstalledVersion, compareVersions, createEntry, DEFAULT_OWNER, HUB_WEB_URL, loadCatalog, loadHubRelease, parseOwner, pickRelease, publicUrl, recentServices} from '../web/catalog.js';
 
 const repo = (name, options = {}) => ({
   name, owner: {login: 'sample-owner'}, full_name: `sample-owner/${name}`, private: false, ...options
@@ -142,4 +142,68 @@ test('Paginates repositories and releases, excludes private repos and retains we
   }});
   assert.deepEqual(retry.failures, []);
   assert.equal(retry.entries.find(entry => entry.repo === 'mobile').android.assets.length, 1);
+});
+
+test('manual refresh checks previously completed apps after an incomplete scan', async () => {
+  const previous = {failures: ['other'], completed: ['mobile'], entries: []};
+  const calls = [];
+  const progress = [];
+  const catalog = await loadCatalog('sample-owner', {previous, refreshAll: true, progress: (...args) => progress.push(args),
+    fetcher: async url => {
+      if (url.includes('/users/')) return reply([repo('other'), repo('mobile')]);
+      calls.push(url);
+      return reply(url.includes('/mobile/') ? [release([apk()])] : []);
+    }});
+  assert.equal(calls.length, 2);
+  assert.equal(catalog.entries[0].android.tag, 'v1.2');
+  assert.deepEqual(progress, [[1, 2], [2, 2]]);
+});
+
+const counted = (id, download_count, name) => ({...apk(name), id, download_count});
+async function downloadCatalog(first, second = null) {
+  const catalog = await loadCatalog('sample-owner', {fetcher: async url => {
+    if (url.includes('/users/')) return reply([repo('mobile')]);
+    if (url.endsWith('page=2')) return second;
+    return reply(first, second ? {link: '<next>; rel="next"'} : {});
+  }});
+  return catalog.entries[0].android;
+}
+
+test('download counts span stable APK releases, variants and pages without double counting', async () => {
+  const latest = release([counted(1, 1000), counted(2, 24, 'arm64.apk'), counted(3, 70, 'web.zip'),
+    counted(4, 20, 'build-unsigned.apk')], {tag_name: 'v2'});
+  const android = await downloadCatalog([
+    release([counted(5, 99)], {draft: true}), release([counted(6, 87)], {prerelease: true}), latest
+  ], reply([latest, release([counted(7, 53)])]));
+  assert.equal(android.latestDownloads, 1024);
+  assert.equal(android.totalDownloads, 1077);
+  assert.equal(android.tag, 'v2');
+  assert.deepEqual(android.assets.map(asset => asset.id), ['1', '2']);
+});
+
+test('zero downloads, missing counts and unavailable history are distinct', async () => {
+  const zero = await downloadCatalog([release([counted(1, 0)])]);
+  assert.equal(zero.totalDownloads, 0);
+  assert.equal(zero.latestDownloads, 0);
+  const missing = await downloadCatalog([release([apk()])]);
+  assert.equal(missing.totalDownloads, null);
+  assert.equal(missing.latestDownloads, null);
+  const partial = await downloadCatalog([release([counted(1, 13)])], reply({}, {status: 429}));
+  assert.equal(partial.latestDownloads, 13);
+  assert.equal(partial.totalDownloads, null);
+  assert.equal(partial.assets[0].id, '1');
+});
+
+test('every app is checked regardless of view, leaving failed and unknown versions undecided', () => {
+  const entries = ['android-v2.0', 'v1', 'stable', 'v3'].map((tag, index) =>
+    ({mobile: true, key: String(index), repo: 'app' + index, android: {tag}}));
+  entries.push({mobile: false, key: 'site'});
+  const checked = [];
+  const states = appStates(entries, entry => {
+    checked.push(entry.key);
+    return {versionName: '1.0', versionCode: 1};
+  }, ['app3']);
+  assert.deepEqual(checked, ['0', '1', '2', '3']);
+  assert.deepEqual([...states.values()].map(s => s.order), [1, 0, null, null]);
+  assert.equal(states.get('3').stale, true);
 });

@@ -15,6 +15,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -51,6 +53,8 @@ public final class MainActivity extends Activity {
     private static final long MAX_APK = 1024L * 1024 * 1024;
     private static final int SOURCE_PERMISSION = 20;
     private static final int SYSTEM_INSTALLER = 21;
+    private static final int STATS_FILE = 22;
+    private ValueCallback<Uri[]> statsPicker;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private boolean busy;
     private File pending;
@@ -113,6 +117,22 @@ public final class MainActivity extends Activity {
             }
         });
         // Only packaged assets can become a document. Public GitHub data is rendered as text.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                                       FileChooserParams params) {
+                if (!START.equals(view.getUrl()) || statsPicker != null) return false;
+                Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
+                statsPicker = callback;
+                try {
+                    startActivityForResult(open, STATS_FILE);
+                } catch (ActivityNotFoundException exception) {
+                    statsPicker = null;
+                    callback.onReceiveValue(null);
+                }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new CatalogBridge(), "AppHubAndroid");
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -127,7 +147,13 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == SOURCE_PERMISSION && pending != null) {
+        if (requestCode == STATS_FILE && statsPicker != null) {
+            Uri file = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            boolean valid = file != null && "content".equals(file.getScheme())
+                    && !(getPackageName() + ".apkfiles").equals(file.getAuthority());
+            statsPicker.onReceiveValue(valid ? new Uri[]{file} : null);
+            statsPicker = null;
+        } else if (requestCode == SOURCE_PERMISSION && pending != null) {
             if (getPackageManager().canRequestPackageInstalls()) showInstaller(pending);
             else finishTransfer("앱 허브의 출처 허용을 켜면 APK를 설치할 수 있습니다.");
         } else if (requestCode == SYSTEM_INSTALLER) {
@@ -136,6 +162,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (statsPicker != null) statsPicker.onReceiveValue(null);
         worker.shutdownNow();
         if (web != null) {
             web.removeJavascriptInterface("AppHubAndroid");

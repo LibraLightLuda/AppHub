@@ -1,10 +1,11 @@
 {
   "name": "repository-app-hub",
-  "version": "1.0.7",
+  "version": "1.0.10",
   "private": true,
   "type": "module",
   "scripts": {
     "catalog": "node tools/snapshot.mjs",
-    "test": "node --test tools/catalog.test.mjs"
+    "traffic": "node tools/traffic.mjs",
+    "test": "node --test tools/catalog.test.mjs tools/stats.test.mjs"
   }
 }

@@ -16,6 +16,7 @@
   <header class="top">
     <div class="wrap top-inner">
       <div class="brand"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#layers"></use></svg>앱 허브</div>
+      <button id="refresh" class="refresh" type="button"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#refresh"></use></svg><span>전체 새로고침</span></button>
       <button class="account-button" id="accounts-button" type="button" aria-haspopup="dialog">계정 관리</button>
     </div>
   </header>
@@ -38,14 +39,14 @@
     <section class="catalog" aria-label="카탈로그">
       <div class="toolbar">
         <div class="filters" role="group" aria-label="플랫폼">
-          <button type="button" data-filter="all" aria-pressed="true">전체</button>
-          <button type="button" data-filter="android" aria-pressed="false">Android</button>
-          <button type="button" data-filter="web" aria-pressed="false">웹 서비스</button>
+          <button type="button" data-filter="all" aria-pressed="true"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#layers"></use></svg>전체</button>
+          <button type="button" data-filter="android" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#phone"></use></svg>Android 앱</button>
+          <button type="button" data-filter="web" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#globe"></use></svg>웹 서비스</button>
+          <button type="button" data-filter="updates" aria-pressed="false" id="updates" hidden><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#download"></use></svg>업데이트 가능 <span id="update-count"></span></button>
         </div>
         <div class="actions">
           <select id="category" aria-label="카테고리"><option value="">모든 카테고리</option></select>
           <label class="search"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#search"></use></svg><input id="search" type="search" aria-label="앱과 서비스 검색" placeholder="검색"></label>
-          <button id="refresh" class="refresh" type="button"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#refresh"></use></svg>새로고침</button>
         </div>
       </div>
       <p class="status" id="status" role="status" aria-live="polite">카탈로그를 불러오는 중…</p>
@@ -55,6 +56,10 @@
     <footer><span id="platform-note"></span><a id="project-link" href="https://github.com/LibraLightLuda/AppHub">GitHub<svg class="ui-icon" aria-hidden="true"><use href="icons.svg#outbound"></use></svg></a></footer>
   </main>
 
+  <dialog id="stats-dialog" aria-labelledby="stats-title">
+    <div class="dialog-top"><h2 id="stats-title">기간별 통계</h2><button type="button" class="close" data-close="stats-dialog" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#close"></use></svg></button></div>
+    <div class="stats-panel" id="stats-panel"></div>
+  </dialog>
   <dialog id="accounts-dialog" aria-labelledby="accounts-title">
     <div class="dialog-top"><h2 id="accounts-title">GitHub 계정</h2><button type="button" class="close" data-close="accounts-dialog" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="icons.svg#close"></use></svg></button></div>
     <p class="dialog-note">사용자 이름이나 프로필 주소로 공개 저장소를 추가하세요.</p>

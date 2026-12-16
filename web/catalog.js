@@ -1,3 +1,5 @@
+import {downloadHistory} from './stats.js';
+
 export const DEFAULT_OWNER = 'LibraLightLuda';
 export const HUB_WEB_URL = 'https://libralightluda.github.io/AppHub/';
 const CHECK_INTERVAL = 30 * 60 * 1000;
@@ -7,6 +9,9 @@ const OWNER = /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i;
 const REPOSITORY = /^[a-z\d_.-]+$/i;
 
 const presets = {
+  lifetrace: {packageId: 'app.lifetrace'},
+  tracelens: {packageId: 'io.github.libralightluda.tracelens'},
+  fullauto100: {packageId: 'dev.fullauto.mobile'},
   audioflow: {title: 'AudioFlow', description: '음악과 오디오를 듣고 정리하는 플레이어.', category: '오디오', packageId: 'app.audioflow', icon: '♪', tone: 'lilac'},
   voicearchive: {title: '소리책', description: '개인 음성 기록, 온디바이스 전사, 자막 편집.', category: '기록', packageId: 'app.voicearchive', icon: '≋', tone: 'lime'},
   productlens: {title: '제품렌즈', description: '바코드와 한국어 OCR로 제품 이미지를 정리.', category: '생활 도구', packageId: 'app.productlens', icon: '⊡', tone: 'peach'},
@@ -53,7 +58,7 @@ function webUrl(repo, preset) {
   return `https://${owner}.github.io/${repo.name.toLowerCase() === `${owner}.github.io` ? '' : `${encodeURIComponent(repo.name)}/`}`;
 }
 
-export function pickRelease(releases, repo) {
+function* apkReleases(releases, repo) {
   const prefix = `https://github.com/${repo.full_name.toLowerCase()}/releases/download/`;
   for (const release of releases) {
     if (release.draft || release.prerelease) continue;
@@ -65,15 +70,28 @@ export function pickRelease(releases, repo) {
       && publicUrl(asset.browser_download_url) === asset.browser_download_url
     ).map(asset => ({
       id: String(asset.id), name: asset.name, url: asset.browser_download_url, size: asset.size,
+      downloadCount: Number.isSafeInteger(asset.download_count) && asset.download_count >= 0 ? asset.download_count : null,
       digest: /^sha256:[a-f\d]{64}$/i.test(asset.digest ?? '') ? asset.digest.toLowerCase() : ''
     }));
     if (assets.length) {
       assets.sort((a, b) => Number(/universal/i.test(b.name)) - Number(/universal/i.test(a.name)));
-      return {tag: release.tag_name, publishedAt: release.published_at, assets,
+      yield {tag: release.tag_name, publishedAt: release.published_at, assets,
         url: `https://github.com/${repo.full_name}/releases/tag/${encodeURIComponent(release.tag_name)}`};
     }
   }
-  return null;
+}
+
+export function pickRelease(releases, repo) {
+  return apkReleases(releases, repo).next().value ?? null;
+}
+
+function sumDownloads(counts) {
+  let sum = 0;
+  for (const count of counts) {
+    if (count === null) return null;
+    sum += count;
+  }
+  return sum;
 }
 
 export function compareVersions(left, right) {
@@ -91,7 +109,19 @@ export function compareVersions(left, right) {
 export function compareInstalledVersion(release, current) {
   if (!current.versionCode) return null;
   if (current.latestVersionCode) return Math.sign(current.latestVersionCode - current.versionCode);
-  return compareVersions(release.tag, current.versionName);
+  return compareVersions(release.tag.replace(/^android[-_]/i, ''), current.versionName);
+}
+
+export function appStates(entries, installed, failures = []) {
+  const states = new Map();
+  for (const entry of entries) {
+    if (!entry.mobile) continue;
+    const current = installed(entry);
+    const stale = failures.includes(entry.repo);
+    const order = entry.android && !stale ? compareInstalledVersion(entry.android, current) : null;
+    states.set(entry.key, {current, order, stale});
+  }
+  return states;
 }
 
 export function checkDue(value, now = Date.now()) {
@@ -184,7 +214,7 @@ export class CatalogError extends Error {
   }
 }
 
-export async function loadCatalog(owner, {fetcher = fetch, token = '', previous = null, progress = () => {}} = {}) {
+export async function loadCatalog(owner, {fetcher = fetch, token = '', previous = null, refreshAll = false, progress = () => {}} = {}) {
   owner = parseOwner(owner);
   const headers = {Accept: 'application/vnd.github+json'};
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -208,7 +238,7 @@ export async function loadCatalog(owner, {fetcher = fetch, token = '', previous 
     more = result.more;
   }
   const oldEntries = new Map(previous?.entries.map(entry => [entry.key, entry]) ?? []);
-  const completedBefore = new Set(previous?.failures.length ? previous.completed : []);
+  const completedBefore = new Set(!refreshAll && previous?.failures.length ? previous.completed : []);
   let done = 0;
   let limited = false;
   const entries = [];
@@ -223,13 +253,29 @@ export async function loadCatalog(owner, {fetcher = fetch, token = '', previous 
         failures.push(repo.name);
       } else {
         let next = true;
-        let resultRelease = null;
-        for (let n = 1; next && !resultRelease; n++) {
-          const result = await page(`/repos/${repo.full_name}/releases`, n);
-          resultRelease = pickRelease(result.items, repo);
+        let latest = null;
+        const counts = new Map();
+        for (let n = 1; next; n++) {
+          let result;
+          try {
+            result = await page(`/repos/${repo.full_name}/releases`, n);
+          } catch (error) {
+            // An older page can fail after a usable latest release was found.
+            if (!latest) throw error;
+            if ([403, 429].includes(error.status)) limited = true;
+            break;
+          }
+          for (const release of apkReleases(result.items, repo)) {
+            latest ??= release;
+            for (const asset of release.assets) counts.set(asset.id, asset.downloadCount);
+          }
           next = result.more;
         }
-        android = resultRelease;
+        if (latest) {
+          latest.latestDownloads = sumDownloads(latest.assets.map(asset => asset.downloadCount));
+          latest.totalDownloads = next ? null : sumDownloads(counts.values());
+        }
+        android = latest;
         completed.push(repo.name);
       }
     } catch (error) {
@@ -244,11 +290,21 @@ export async function loadCatalog(owner, {fetcher = fetch, token = '', previous 
     if (entry) entries.push(entry);
     progress(++done, repositories.length);
   }
-  const queue = [...repositories];
+  // Use limited anonymous requests on known apps before scanning other repositories.
+  const priority = repo => {
+    const key = repo.full_name.toLowerCase();
+    if (key === `${DEFAULT_OWNER.toLowerCase()}/apphub`) return 0;
+    if (oldEntries.get(key)?.mobile || (owner.toLowerCase() === DEFAULT_OWNER.toLowerCase()
+        && presets[repo.name.toLowerCase()]?.packageId)) return 1;
+    return 2;
+  };
+  const queue = [...repositories].sort((a, b) => priority(a) - priority(b));
   await Promise.all(Array.from({length: Math.min(4, queue.length)}, async () => {
     while (queue.length) await scan(queue.shift());
   }));
   entries.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
-  return {owner: repositories[0]?.owner.login ?? owner, checkedAt: new Date().toISOString(),
+  const catalog = {owner: repositories[0]?.owner.login ?? owner, checkedAt: new Date().toISOString(),
     scanned: repositories.length, failures, completed, limited, entries};
+  catalog.history = downloadHistory(previous, catalog);
+  return catalog;
 }

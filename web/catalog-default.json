@@ -1,21 +1,24 @@
 {
   "owner": "LibraLightLuda",
-  "checkedAt": "2026-12-04T11:52:14.039Z",
-  "scanned": 12,
+  "checkedAt": "2026-12-16T08:10:21.017Z",
+  "scanned": 15,
   "failures": [],
   "completed": [
+    "LifeTrace",
     "AppHub",
+    "FullAuto100",
+    "AudioFlow",
+    "TraceLens",
+    "ProductLens",
+    "VoiceArchive",
+    "claude-cache-sessions",
     "FileShare",
     "ClearDiscord",
-    "AudioFlow",
-    "LibraLightLuda.github.io",
-    "FullAuto100",
     "loa-gem-roster",
-    "Painter",
     "orbit-breaker",
-    "ProductLens",
-    "quizQuiz",
-    "VoiceArchive"
+    "Painter",
+    "SpireLab",
+    "quizQuiz"
   ],
   "limited": false,
   "entries": [
@@ -33,7 +36,7 @@
       "mobile": false,
       "android": null,
       "web": "https://roster-gem-planner.pages.dev/",
-      "webUpdatedAt": "2026-12-02T23:31:05Z"
+      "webUpdatedAt": "2026-12-15T00:55:44Z"
     },
     {
       "key": "libralightluda/voicearchive",
@@ -56,10 +59,13 @@
             "name": "VoiceArchive-0.1.4.apk",
             "url": "https://github.com/LibraLightLuda/VoiceArchive/releases/download/v0.1.4/VoiceArchive-0.1.4.apk",
             "size": 29264745,
+            "downloadCount": 4,
             "digest": "sha256:ef8e1d66cc621baf2dbc677f8917095eae86bec9cc6c004960d99059b261fa92"
           }
         ],
-        "url": "https://github.com/LibraLightLuda/VoiceArchive/releases/tag/v0.1.4"
+        "url": "https://github.com/LibraLightLuda/VoiceArchive/releases/tag/v0.1.4",
+        "latestDownloads": 4,
+        "totalDownloads": 17
       },
       "web": "",
       "webUpdatedAt": "2026-12-01T15:09:31Z"
@@ -93,21 +99,24 @@
       "packageId": "app.repositoryhub",
       "mobile": true,
       "android": {
-        "tag": "v1.0.3",
-        "publishedAt": "2026-12-04T11:37:08Z",
+        "tag": "v1.0.7",
+        "publishedAt": "2026-12-11T15:21:58Z",
         "assets": [
           {
-            "id": "831896725",
-            "name": "AppHub-1.0.3.apk",
-            "url": "https://github.com/LibraLightLuda/AppHub/releases/download/v1.0.3/AppHub-1.0.3.apk",
-            "size": 1746175,
-            "digest": "sha256:dbe239dd81bf06f27a09c393999355f28e73bc506d48d915b24e817537b49585"
+            "id": "865956019",
+            "name": "AppHub-1.0.7.apk",
+            "url": "https://github.com/LibraLightLuda/AppHub/releases/download/v1.0.7/AppHub-1.0.7.apk",
+            "size": 3044953,
+            "downloadCount": 4,
+            "digest": "sha256:302ba174e0920bf3f9e9ccfe533f5cdd5902927097cd8918c21933a3bb7b008f"
           }
         ],
-        "url": "https://github.com/LibraLightLuda/AppHub/releases/tag/v1.0.3"
+        "url": "https://github.com/LibraLightLuda/AppHub/releases/tag/v1.0.7",
+        "latestDownloads": 4,
+        "totalDownloads": 20
       },
       "web": "https://libralightluda.github.io/AppHub/",
-      "webUpdatedAt": "2026-12-04T11:37:07Z"
+      "webUpdatedAt": "2026-12-11T15:21:58Z"
     },
     {
       "key": "libralightluda/productlens",
@@ -130,10 +139,13 @@
             "name": "ProductLens-1.1.3-debug.apk",
             "url": "https://github.com/LibraLightLuda/ProductLens/releases/download/v1.1.3/ProductLens-1.1.3-debug.apk",
             "size": 69839866,
+            "downloadCount": 5,
             "digest": "sha256:c7c3c5afe0910d7b68bd63e27acc5c197bb0e58b2dc02817ee3a6b2265ecc58f"
           }
         ],
-        "url": "https://github.com/LibraLightLuda/ProductLens/releases/tag/v1.1.3"
+        "url": "https://github.com/LibraLightLuda/ProductLens/releases/tag/v1.1.3",
+        "latestDownloads": 5,
+        "totalDownloads": 21
       },
       "web": "",
       "webUpdatedAt": "2026-12-01T15:09:28Z"
@@ -159,10 +171,13 @@
             "name": "AudioFlow-1.12.1.apk",
             "url": "https://github.com/LibraLightLuda/AudioFlow/releases/download/v1.12.1/AudioFlow-1.12.1.apk",
             "size": 15312360,
+            "downloadCount": 4,
             "digest": "sha256:8d5e6929e67ab85e3b84484d25f5cbafb957f4d8cf0f6e08fb07667a2a896556"
           }
         ],
-        "url": "https://github.com/LibraLightLuda/AudioFlow/releases/tag/v1.12.1"
+        "url": "https://github.com/LibraLightLuda/AudioFlow/releases/tag/v1.12.1",
+        "latestDownloads": 4,
+        "totalDownloads": 110
       },
       "web": "",
       "webUpdatedAt": "2026-12-04T09:49:32Z"
@@ -182,6 +197,70 @@
       "android": null,
       "web": "https://libralightluda.github.io/FileShare/",
       "webUpdatedAt": "2026-12-01T15:09:10Z"
+    },
+    {
+      "key": "libralightluda/fullauto100",
+      "repo": "FullAuto100",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/FullAuto100",
+      "title": "FullAuto100",
+      "description": "스토브 플레이크 미션·캡슐 자동 처리와 Windows 설치 도우미",
+      "category": "",
+      "icon": "F",
+      "tone": "lilac",
+      "packageId": "dev.fullauto.mobile",
+      "mobile": true,
+      "android": {
+        "tag": "android-v1.4.1",
+        "publishedAt": "2026-12-15T13:35:36Z",
+        "assets": [
+          {
+            "id": "885284452",
+            "name": "FullAuto100-Android-v1.4.1.apk",
+            "url": "https://github.com/LibraLightLuda/FullAuto100/releases/download/android-v1.4.1/FullAuto100-Android-v1.4.1.apk",
+            "size": 2923237,
+            "downloadCount": 9,
+            "digest": "sha256:2b7d1bc844e77be600234f237770315762106dece19a0c7540350a01337469e3"
+          }
+        ],
+        "url": "https://github.com/LibraLightLuda/FullAuto100/releases/tag/android-v1.4.1",
+        "latestDownloads": 9,
+        "totalDownloads": 32
+      },
+      "web": "",
+      "webUpdatedAt": "2026-12-15T13:35:22Z"
+    },
+    {
+      "key": "libralightluda/lifetrace",
+      "repo": "LifeTrace",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/LifeTrace",
+      "title": "LifeTrace",
+      "description": "개인 이동 기록과 장소 분석을 위한 로컬 중심 Android 앱 · Kotlin, Compose, SQLCipher, MapLibre",
+      "category": "",
+      "icon": "L",
+      "tone": "lilac",
+      "packageId": "app.lifetrace",
+      "mobile": true,
+      "android": {
+        "tag": "v0.1.0",
+        "publishedAt": "2026-12-13T07:03:51Z",
+        "assets": [
+          {
+            "id": "873485745",
+            "name": "LifeTrace-v0.1.0.apk",
+            "url": "https://github.com/LibraLightLuda/LifeTrace/releases/download/v0.1.0/LifeTrace-v0.1.0.apk",
+            "size": 60750763,
+            "downloadCount": 3,
+            "digest": "sha256:11875306f9b9e13062809041f982227bd3501c57c88177e4f2f4150787d59cae"
+          }
+        ],
+        "url": "https://github.com/LibraLightLuda/LifeTrace/releases/tag/v0.1.0",
+        "latestDownloads": 3,
+        "totalDownloads": 3
+      },
+      "web": "",
+      "webUpdatedAt": "2026-12-13T07:03:45Z"
     },
     {
       "key": "libralightluda/quizquiz",
@@ -214,6 +293,110 @@
       "android": null,
       "web": "https://libralightluda.github.io/orbit-breaker/",
       "webUpdatedAt": "2026-12-01T15:09:39Z"
+    },
+    {
+      "key": "libralightluda/tracelens",
+      "repo": "TraceLens",
+      "owner": "LibraLightLuda",
+      "url": "https://github.com/LibraLightLuda/TraceLens",
+      "title": "TraceLens",
+      "description": "이미지와 텍스트의 AI 생성·편집 흔적을 기기 안에서 분석하는 Android 앱과 웹 도구",
+      "category": "",
+      "icon": "T",
+      "tone": "lilac",
+      "packageId": "io.github.libralightluda.tracelens",
+      "mobile": true,
+      "android": {
+        "tag": "v1.0.0",
+        "publishedAt": "2026-12-12T07:30:50Z",
+        "assets": [
+          {
+            "id": "869092323",
+            "name": "TraceLens-Android-v1.0.0.apk",
+            "url": "https://github.com/LibraLightLuda/TraceLens/releases/download/v1.0.0/TraceLens-Android-v1.0.0.apk",
+            "size": 290129419,
+            "downloadCount": 2,
+            "digest": "sha256:0cb6522b8c1ea694928e7c57d726c9cea5dd07a9bc1a0a6b7832c3cbe9ba0093"
+          }
+        ],
+        "url": "https://github.com/LibraLightLuda/TraceLens/releases/tag/v1.0.0",
+        "latestDownloads": 2,
+        "totalDownloads": 2
+      },
+      "web": "https://libralightluda.github.io/TraceLens/",
+      "webUpdatedAt": "2026-12-12T07:30:49Z"
     }
-  ]
+  ],
+  "history": {
+    "libralightluda/voicearchive": [
+      [
+        "2026-12-16T08:03:15.406Z",
+        17
+      ],
+      [
+        "2026-12-16T08:10:21.017Z",
+        17
+      ]
+    ],
+    "libralightluda/apphub": [
+      [
+        "2026-12-16T08:03:15.406Z",
+        20
+      ],
+      [
+        "2026-12-16T08:10:21.017Z",
+        20
+      ]
+    ],
+    "libralightluda/productlens": [
+      [
+        "2026-12-16T08:03:15.406Z",
+        21
+      ],
+      [
+        "2026-12-16T08:10:21.017Z",
+        21
+      ]
+    ],
+    "libralightluda/audioflow": [
+      [
+        "2026-12-16T08:03:15.406Z",
+        110
+      ],
+      [
+        "2026-12-16T08:10:21.017Z",
+        110
+      ]
+    ],
+    "libralightluda/fullauto100": [
+      [
+        "2026-12-16T08:03:15.406Z",
+        32
+      ],
+      [
+        "2026-12-16T08:10:21.017Z",
+        32
+      ]
+    ],
+    "libralightluda/lifetrace": [
+      [
+        "2026-12-16T08:03:15.406Z",
+        3
+      ],
+      [
+        "2026-12-16T08:10:21.017Z",
+        3
+      ]
+    ],
+    "libralightluda/tracelens": [
+      [
+        "2026-12-16T08:03:15.406Z",
+        2
+      ],
+      [
+        "2026-12-16T08:10:21.017Z",
+        2
+      ]
+    ]
+  }
 }
