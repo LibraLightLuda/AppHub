@@ -31,8 +31,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APPHUB_TRAFFIC_TOKEN: ${{ secrets.APPHUB_TRAFFIC_TOKEN }}
           APPHUB_VISITS_URL: ${{ vars.APPHUB_VISITS_URL }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ format('github-pages-{0}-{1}', github.run_id, github.run_attempt) }}
           path: web
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ format('github-pages-{0}-{1}', github.run_id, github.run_attempt) }}
