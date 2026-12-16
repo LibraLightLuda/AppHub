@@ -1,24 +1,24 @@
 {
   "owner": "LibraLightLuda",
-  "checkedAt": "2026-12-16T08:10:21.017Z",
+  "checkedAt": "2026-12-16T14:37:49.053Z",
   "scanned": 15,
   "failures": [],
   "completed": [
-    "LifeTrace",
     "AppHub",
+    "LifeTrace",
     "FullAuto100",
     "AudioFlow",
-    "TraceLens",
-    "ProductLens",
     "VoiceArchive",
+    "ProductLens",
+    "TraceLens",
     "claude-cache-sessions",
     "FileShare",
     "ClearDiscord",
     "loa-gem-roster",
     "orbit-breaker",
+    "quizQuiz",
     "Painter",
-    "SpireLab",
-    "quizQuiz"
+    "SpireLab"
   ],
   "limited": false,
   "entries": [
@@ -99,24 +99,24 @@
       "packageId": "app.repositoryhub",
       "mobile": true,
       "android": {
-        "tag": "v1.0.7",
-        "publishedAt": "2026-12-11T15:21:58Z",
+        "tag": "v1.0.10",
+        "publishedAt": "2026-12-16T08:20:00Z",
         "assets": [
           {
-            "id": "865956019",
-            "name": "AppHub-1.0.7.apk",
-            "url": "https://github.com/LibraLightLuda/AppHub/releases/download/v1.0.7/AppHub-1.0.7.apk",
-            "size": 3044953,
-            "downloadCount": 4,
-            "digest": "sha256:302ba174e0920bf3f9e9ccfe533f5cdd5902927097cd8918c21933a3bb7b008f"
+            "id": "889425755",
+            "name": "AppHub-1.0.10.apk",
+            "url": "https://github.com/LibraLightLuda/AppHub/releases/download/v1.0.10/AppHub-1.0.10.apk",
+            "size": 3053206,
+            "downloadCount": 3,
+            "digest": "sha256:a71380f5140ea94cfca4d0402d0094e9276e1d35465463893e41a4a63983f1a2"
           }
         ],
-        "url": "https://github.com/LibraLightLuda/AppHub/releases/tag/v1.0.7",
-        "latestDownloads": 4,
-        "totalDownloads": 20
+        "url": "https://github.com/LibraLightLuda/AppHub/releases/tag/v1.0.10",
+        "latestDownloads": 3,
+        "totalDownloads": 23
       },
       "web": "https://libralightluda.github.io/AppHub/",
-      "webUpdatedAt": "2026-12-11T15:21:58Z"
+      "webUpdatedAt": "2026-12-16T08:20:03Z"
     },
     {
       "key": "libralightluda/productlens",
@@ -211,24 +211,24 @@
       "packageId": "dev.fullauto.mobile",
       "mobile": true,
       "android": {
-        "tag": "android-v1.4.1",
-        "publishedAt": "2026-12-15T13:35:36Z",
+        "tag": "android-v1.5.0",
+        "publishedAt": "2026-12-16T08:20:11Z",
         "assets": [
           {
-            "id": "885284452",
-            "name": "FullAuto100-Android-v1.4.1.apk",
-            "url": "https://github.com/LibraLightLuda/FullAuto100/releases/download/android-v1.4.1/FullAuto100-Android-v1.4.1.apk",
-            "size": 2923237,
-            "downloadCount": 9,
-            "digest": "sha256:2b7d1bc844e77be600234f237770315762106dece19a0c7540350a01337469e3"
+            "id": "889425739",
+            "name": "FullAuto100-Android-v1.5.0.apk",
+            "url": "https://github.com/LibraLightLuda/FullAuto100/releases/download/android-v1.5.0/FullAuto100-Android-v1.5.0.apk",
+            "size": 2939071,
+            "downloadCount": 3,
+            "digest": "sha256:6e8eb95bfc08fa4487822c45e87d4c602bd30f820c5ab2d48232ff86218b9f80"
           }
         ],
-        "url": "https://github.com/LibraLightLuda/FullAuto100/releases/tag/android-v1.4.1",
-        "latestDownloads": 9,
-        "totalDownloads": 32
+        "url": "https://github.com/LibraLightLuda/FullAuto100/releases/tag/android-v1.5.0",
+        "latestDownloads": 3,
+        "totalDownloads": 36
       },
       "web": "",
-      "webUpdatedAt": "2026-12-15T13:35:22Z"
+      "webUpdatedAt": "2026-12-16T08:19:45Z"
     },
     {
       "key": "libralightluda/lifetrace",
@@ -334,7 +334,7 @@
         17
       ],
       [
-        "2026-12-16T08:10:21.017Z",
+        "2026-12-16T14:37:49.053Z",
         17
       ]
     ],
@@ -344,8 +344,8 @@
         20
       ],
       [
-        "2026-12-16T08:10:21.017Z",
-        20
+        "2026-12-16T14:37:49.053Z",
+        23
       ]
     ],
     "libralightluda/productlens": [
@@ -354,7 +354,7 @@
         21
       ],
       [
-        "2026-12-16T08:10:21.017Z",
+        "2026-12-16T14:37:49.053Z",
         21
       ]
     ],
@@ -364,7 +364,7 @@
         110
       ],
       [
-        "2026-12-16T08:10:21.017Z",
+        "2026-12-16T14:37:49.053Z",
         110
       ]
     ],
@@ -374,8 +374,8 @@
         32
       ],
       [
-        "2026-12-16T08:10:21.017Z",
-        32
+        "2026-12-16T14:37:49.053Z",
+        36
       ]
     ],
     "libralightluda/lifetrace": [
@@ -384,7 +384,7 @@
         3
       ],
       [
-        "2026-12-16T08:10:21.017Z",
+        "2026-12-16T14:37:49.053Z",
         3
       ]
     ],
@@ -394,7 +394,7 @@
         2
       ],
       [
-        "2026-12-16T08:10:21.017Z",
+        "2026-12-16T14:37:49.053Z",
         2
       ]
     ]

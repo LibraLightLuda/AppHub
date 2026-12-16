@@ -132,7 +132,8 @@ h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; line-height: 1.24; let
 .meta, .update-date { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
 .update-date { white-space: nowrap; }
 .download-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 12px; color: var(--muted); }
-.download-stats span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--secondary); }
+.download-detail { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: transparent; color: var(--accent); }
+.download-detail:hover { text-decoration: underline; }
 .description { margin-block: 8px 0; color: var(--secondary); font-size: 13px; line-height: 1.6; white-space: pre-line; }
 .card-controls { display: grid; gap: 4px; }
 .card-actions, .launchers, .secondary-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -244,15 +245,18 @@ dialog::backdrop { background: #0c0e12b8; }
 .stats-panel table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
 .stats-panel th, .stats-panel td { padding: 8px 4px; border-block-end: 1px solid var(--edge); text-align: right; }
 .stats-panel th { font-weight: 500; color: var(--secondary); }
-.stats-panel th:first-child, .stats-panel td:first-child { width: 42%; text-align: left; }
+.stats-panel th:first-child, .stats-panel td:first-child { width: 34%; text-align: left; }
 .stat-detail { text-align: start; background: transparent; color: var(--accent); border: 0; min-height: 36px; padding: 0; overflow-wrap: anywhere; }
 .stats-panel small { display: block; color: var(--muted); font-size: 11px; }
 .stat-summary { background: var(--raised); }
+.stat-current { margin-block: 12px 8px; color: var(--accent); font-weight: 600; }
+.stats-panel h3 { font-size: 14px; margin-block-start: 12px; }
+.stat-chart { display: block; width: 100%; height: auto; margin-block: 8px; }
 @media (max-width: 360px) {
   .stat-ranges { gap: 4px; }
   .stat-ranges button, .stats-open { padding-inline: 4px; font-size: 12px; }
   .stats-panel table { font-size: 12px; }
-  .stats-panel th:first-child { width: 38%; }
+  .stats-panel th:first-child { width: 32%; }
 }
 @keyframes surface-enter {
   from { opacity: .4; transform: translateY(4px); }

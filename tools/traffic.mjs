@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {DEFAULT_OWNER, loadCatalog, parseOwner} from '../web/catalog.js';
+import {DEFAULT_OWNER, loadCatalog, loadPublishedCatalog, parseOwner} from '../web/catalog.js';
 import {downloadHistory} from '../web/stats.js';
 
 const owner = parseOwner(process.argv[2] ?? DEFAULT_OWNER);
@@ -15,8 +15,10 @@ async function previous(name, fallback) {
 const token = execFileSync('gh', ['auth', 'token'], {encoding: 'utf8'}).trim();
 const catalog = await loadCatalog(owner, {token});
 if (catalog.failures.length || !catalog.entries.length) throw new Error('저장소 목록을 확인할 수 없습니다.');
-const bundled = owner.toLowerCase() === DEFAULT_OWNER.toLowerCase() ? JSON.parse(await read('catalog-default.json')) : null;
-catalog.history = downloadHistory(bundled, {history: await previous('history.json', {})}, catalog);
+const isDefault = owner.toLowerCase() === DEFAULT_OWNER.toLowerCase();
+const bundled = isDefault ? JSON.parse(await read('catalog-default.json')) : null;
+const published = isDefault ? await loadPublishedCatalog() : null;
+catalog.history = downloadHistory(bundled, published, {history: await previous('history.json', {})}, catalog);
 const report = await previous('views.json', {owner, format: 'apphub-views-1', views: {}});
 let updated = 0;
 for (const entry of catalog.entries) {

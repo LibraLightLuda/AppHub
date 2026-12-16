@@ -1,4 +1,4 @@
-import {downloadHistory, mountStats} from './stats.js';
+import {currentDownloadTotal, downloadHistory, mountStats} from './stats.js';
 import {appStates, checkDue, compareInstalledVersion, compareVersions, DEFAULT_OWNER, HUB_WEB_URL, loadCatalog, loadHubRelease, loadPublishedCatalog, parseOwner, recentServices} from './catalog.js';
 
 const $ = id => document.getElementById(id);
@@ -186,11 +186,14 @@ function card({entry, repositories, android, website, updatedAt, updateSource}) 
     name.append(date);
   }
   if (android?.android) {
-    const {totalDownloads, latestDownloads} = android.android;
+    const {latestDownloads} = android.android;
     const format = value => Number.isSafeInteger(value) ? downloadNumber.format(value) + '회' : '집계 불가';
     const downloads = node('div', 'download-stats');
     downloads.title = 'GitHub 정식 릴리스의 APK 다운로드 횟수입니다. 재다운로드와 업데이트도 포함됩니다.';
-    const total = node('span', '', '누적 다운로드 ' + format(totalDownloads));
+    const total = button('누적 다운로드 ' + format(currentDownloadTotal(android)), 'download-detail',
+      () => openStats(state.catalog, android.key));
+    total.setAttribute('aria-label', android.title + ' ' + total.textContent + ' · 기간별 통계');
+    total.setAttribute('aria-haspopup', 'dialog');
     total.prepend(icon('download'));
     downloads.append(total, node('span', '', '최신 버전 ' + format(latestDownloads)));
     name.append(downloads);
@@ -310,17 +313,17 @@ const bundled = fetch('catalog-default.json').then(response => response.ok ? res
 const cacheKey = owner => `catalog:${owner.toLowerCase()}`;
 const isDefault = owner => owner.toLowerCase() === DEFAULT_OWNER.toLowerCase();
 const sameOwner = (a, b) => a.toLowerCase() === b.toLowerCase();
-function openStats(catalog) {
+function openStats(catalog, repositoryKey) {
   const key = 'views:' + catalog.owner.toLowerCase();
   const dialog = $('stats-dialog');
-  const merge = mountStats($('stats-panel'), catalog, read(key, {}), views => save(key, views));
+  const merge = mountStats($('stats-panel'), catalog, read(key, {}), views => save(key, views), repositoryKey);
   dialog.showModal();
   dialog.scrollTop = 0;
-  // The packaged Android catalog can predate weeks of public Pages observations.
-  if (native && isDefault(catalog.owner)) {
+  // The local catalog can predate the latest shared observations.
+  if (isDefault(catalog.owner)) {
     loadPublishedCatalog().then(published => {
       if (!published || !dialog.open || state.catalog !== catalog) return;
-      catalog.history = downloadHistory(catalog, published);
+      catalog.history = downloadHistory(published, catalog);
       save(cacheKey(catalog.owner), catalog);
       merge(catalog.history);
     });

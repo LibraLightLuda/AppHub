@@ -15,8 +15,20 @@ test('daily observations skip stale counters, compact duplicates, and never coun
   assert.deepEqual(series.map(s=>s[1]), [10,14,18]);
   assert.equal(periodStats(series, {}, ...interval).downloads, 8);
   assert.equal(periodStats(series, {}, interval[0],interval[0]).downloads, 4);
-  assert.equal(periodStats(series, {}, interval[1],interval[1]).downloads, null);
+  assert.equal(periodStats(series, {}, interval[1],interval[1]).downloads, 4);
   assert.equal(periodStats(downloadHistory(first, snap('03T03:00',10))['owner/app'], {}, ...interval).downloads, 0);
+});
+
+test('cumulative totals match the observed endpoints and do not carry over unknown days', () => {
+  const series = downloadHistory(first, last, next, snap('06T06:00', 26))['owner/app'];
+  const dayFour = periodStats(series, {}, '2026-12-04', '2026-12-04');
+  assert.deepEqual([dayFour.startTotal, dayFour.endTotal, dayFour.downloads], [14, 18, 4]);
+  const missing = periodStats(series, {}, '2026-12-05', '2026-12-05');
+  assert.deepEqual([missing.endTotal, missing.downloads], [null, null]);
+  const daySix = periodStats(series, {}, '2026-12-06', '2026-12-06');
+  assert.deepEqual([daySix.endTotal, daySix.downloads], [26, null]);
+  const range = periodStats(series, {}, '2026-12-03', '2026-12-06');
+  assert.deepEqual([range.startTotal, range.endTotal, range.downloads], [10, 26, 16]);
 });
 
 test('counter decreases invalidate a range even if the final count recovers', () => {
